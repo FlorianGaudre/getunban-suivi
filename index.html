@@ -100,7 +100,11 @@ button.kpi:hover{border-color:var(--mute)}
 .gh .dot{width:7px;height:7px;border-radius:50%;background:var(--mute)}
 .gh .dot.o{background:var(--or)}.gh .dot.h{background:var(--hot)}
 .groups{display:grid;gap:16px}
-.tr{display:grid;grid-template-columns:30px minmax(0,1.4fr) minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:11px 16px;border-top:1px solid var(--line);cursor:pointer;background:var(--panel)}
+.tr .who{min-width:0}
+.tr .sub{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.tr .when{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tr .when.late{color:var(--hot);font-weight:500}
+.tr{display:grid;grid-template-columns:30px minmax(0,1fr) minmax(0,220px) 190px;gap:2px 16px;align-items:center;padding:12px 16px;border-top:1px solid var(--line);cursor:pointer;background:var(--panel)}
 .gh+.tr{border-top:0}
 .tr:hover{background:var(--hov)}
 .nm{font-weight:600;font-size:14px;display:flex;align-items:baseline;gap:7px;flex-wrap:wrap}
@@ -250,8 +254,9 @@ dialog h2{font-size:17px;margin-bottom:14px}
   .page{padding:18px 14px 96px}
   .ph h1{font-size:20px}
   .tr{grid-template-columns:30px minmax(0,1fr) auto;padding:12px 14px}
-  .tr .nx{grid-column:2/4;grid-row:2}
-  .tr .qa{grid-column:2/4;grid-row:3;justify-content:flex-start;margin-top:6px}
+  .tr .when{grid-column:2/4;grid-row:2;font-size:12.5px;margin-top:2px}
+  .tr .qa{grid-column:2/4;grid-row:3;justify-content:flex-start;margin-top:8px}
+  .tr .qa:empty{display:none}
   .kpis{grid-template-columns:1fr 1fr;gap:10px}
   .kpi{padding:12px}
   .kpi b{font-size:21px}
@@ -471,11 +476,14 @@ const quick=l=>{const m=acts(l).match(/data-r="(\w+)">([^<]+)</);return m&&m[1]!
 // --- Vues -----------------------------------------------------------------
 const base=()=>D.filter(l=>(F.s==="all"||SRC(l.canal)===F.s)&&(F.p==="all"||l.plat===F.p));
 const waBtn=l=>{const d=digits(l.tel);return d?`<a class="b icon sm" href="https://wa.me/${d}" target="_blank" rel="noopener" title="Ouvrir WhatsApp" aria-label="Ouvrir WhatsApp" data-stop>${I("wa")}</a>`:""};
-const row=l=>{const x=nxt(l),q=quick(l),n=caps(l).length;
+const row=l=>{const x=nxt(l),q=quick(l);
+  const rn=`relance ${Math.min((l.rn||0)+1,GAP.length)}/${GAP.length}`;
+  const info=x.g==="other"?x.t:x.g==="new"?"Arrivé "+ago(l.at):x.g==="late"?"Prévue le "+fr(l.rd)+" · "+rn:x.g==="rel"?"Aujourd'hui · "+rn:(x.s||"");
+  const sub=[l.plat,l.prob].filter(Boolean).join(" · ");
   return`<div class="tr" data-open="${esc(l.id)}" role="button" tabindex="0"><span class="av${l.etape==="nouveau"?" new":""}">${esc(ini(l.prenom))}</span>
-  <div><div class="nm">${esc(l.prenom||"Sans prénom")}<small>${esc(l.ref)}</small></div><div class="mt"><span class="chip">${esc(l.plat||"?")}</span><span>${esc(l.prob||"")}</span><span>via ${esc(SRC(l.canal))}</span>${n?`<span>${n} capture${n>1?"s":""}</span>`:""}</div></div>
-  <div class="nx"><b class="${x.late?"late":""}">${esc(x.t)}</b><span>${esc(x.s||(l.temp?lab(TP,l.temp):""))}</span></div>
-  <div class="qa">${waBtn(l)}${q?`<button class="b sm${l.etape==="nouveau"?" go":""}" type="button" data-q="${esc(l.id)}:${q.r}" data-stop>${esc(q.t)}</button>`:""}</div></div>`};
+  <div class="who"><div class="nm">${esc(l.prenom||"Sans prénom")}<small>${esc(l.ref)}</small></div><div class="sub">${esc(sub)}</div></div>
+  <div class="when${x.late?" late":""}">${esc(info)}</div>
+  <div class="qa">${q?`<button class="b sm${l.etape==="nouveau"?" go":""}" type="button" data-q="${esc(l.id)}:${q.r}" data-stop>${esc(q.t)}</button>`:""}</div></div>`};
 
 const jour=()=>{today=day(0);tomorrow=day(1);
   const ls=base().filter(l=>nxt(l).jour);
