@@ -100,13 +100,17 @@ button.kpi:hover{border-color:var(--mute)}
 .gh .dot{width:7px;height:7px;border-radius:50%;background:var(--mute)}
 .gh .dot.o{background:var(--or)}.gh .dot.h{background:var(--hot)}
 .groups{display:grid;gap:16px}
-.tr .who{min-width:0}
-.tr .sub{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
-.tr .when{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tr .when.late{color:var(--hot);font-weight:500}
-.tr{display:grid;grid-template-columns:30px minmax(0,1fr) minmax(0,220px) 190px;gap:2px 16px;align-items:center;padding:12px 16px;border-top:1px solid var(--line);cursor:pointer;background:var(--panel)}
-.gh+.tr{border-top:0}
-.tr:hover{background:var(--hov)}
+.tbl td{color:var(--ink2);font-size:13.5px}
+.tbl td b{color:var(--ink);font-weight:600;font-size:14px}
+.tbl .late{color:var(--hot);font-weight:600}
+.jt th:first-child,.jt td:first-child{padding-left:18px}
+.jt{table-layout:fixed}
+.jt th:last-child,.jt td:last-child{padding-right:18px;text-align:right}
+.jt td{padding-top:13px;padding-bottom:13px;overflow:hidden;text-overflow:ellipsis}
+.jt .c-x1,.jt .c-x2{font-variant-numeric:tabular-nums}
+.jt th:nth-child(1){width:15%}.jt th:nth-child(2){width:14%}.jt th:nth-child(3){width:auto}.jt th:nth-child(4){width:14%}.jt th:nth-child(5){width:14%}.jt th:nth-child(6){width:15%}.jt th:nth-child(7){width:130px}
+@media(max-width:1180px){.jt th:nth-child(4){width:0;padding:0}.jt .c-src{display:none}}
+.jt tbody tr:hover .c-go .b{background:var(--ink);color:var(--panel);border-color:var(--ink)}
 .nm{font-weight:600;font-size:14px;display:flex;align-items:baseline;gap:7px;flex-wrap:wrap}
 .nm small{font-weight:400;color:var(--mute);font-size:12px}
 .mt{font-size:12.5px;color:var(--mute);display:flex;flex-wrap:wrap;align-items:center;gap:3px 10px;margin-top:2px}
@@ -253,10 +257,16 @@ dialog h2{font-size:17px;margin-bottom:14px}
   .tabbar a i{position:absolute;top:2px;left:calc(50% + 6px);font-style:normal;background:var(--or);color:#fff;font-size:10px;font-weight:700;border-radius:8px;padding:0 5px}
   .page{padding:18px 14px 96px}
   .ph h1{font-size:20px}
-  .tr{grid-template-columns:30px minmax(0,1fr) auto;padding:12px 14px}
-  .tr .when{grid-column:2/4;grid-row:2;font-size:12.5px;margin-top:2px}
-  .tr .qa{grid-column:2/4;grid-row:3;justify-content:flex-start;margin-top:8px}
-  .tr .qa:empty{display:none}
+  .tbl.jt tr{grid-template-columns:minmax(0,1fr) auto}
+  .tbl.jt td:first-child{padding-left:0}.tbl.jt td:last-child{padding-right:0;width:auto}
+  .tbl.jt td{padding:0}
+  .tbl.jt .c-lead{grid-column:1;grid-row:1}
+  .tbl.jt .c-go{grid-column:2;grid-row:1/4;align-self:center}
+  .tbl.jt .c-pf{grid-column:1;grid-row:2;color:var(--mute)}
+  .tbl.jt .c-pb,.tbl.jt .c-src{display:none}
+  .tbl.jt .c-x1{display:none}
+  .tbl.jt .c-x2{grid-column:1;grid-row:3;font-size:13px}
+  .tbl.jt .c-x2:before{content:attr(data-l)" : ";color:var(--mute);font-weight:400}
   .kpis{grid-template-columns:1fr 1fr;gap:10px}
   .kpi{padding:12px}
   .kpi b{font-size:21px}
@@ -476,14 +486,15 @@ const quick=l=>{const m=acts(l).match(/data-r="(\w+)">([^<]+)</);return m&&m[1]!
 // --- Vues -----------------------------------------------------------------
 const base=()=>D.filter(l=>(F.s==="all"||SRC(l.canal)===F.s)&&(F.p==="all"||l.plat===F.p));
 const waBtn=l=>{const d=digits(l.tel);return d?`<a class="b icon sm" href="https://wa.me/${d}" target="_blank" rel="noopener" title="Ouvrir WhatsApp" aria-label="Ouvrir WhatsApp" data-stop>${I("wa")}</a>`:""};
-const row=l=>{const x=nxt(l),q=quick(l);
-  const rn=`relance ${Math.min((l.rn||0)+1,GAP.length)}/${GAP.length}`;
-  const info=x.g==="other"?x.t:x.g==="new"?"Arrivé "+ago(l.at):x.g==="late"?"Prévue le "+fr(l.rd)+" · "+rn:x.g==="rel"?"Aujourd'hui · "+rn:(x.s||"");
-  const sub=[l.plat,l.prob].filter(Boolean).join(" · ");
-  return`<div class="tr" data-open="${esc(l.id)}" role="button" tabindex="0"><span class="av${l.etape==="nouveau"?" new":""}">${esc(ini(l.prenom))}</span>
-  <div class="who"><div class="nm">${esc(l.prenom||"Sans prénom")}<small>${esc(l.ref)}</small></div><div class="sub">${esc(sub)}</div></div>
-  <div class="when${x.late?" late":""}">${esc(info)}</div>
-  <div class="qa">${q?`<button class="b sm${l.etape==="nouveau"?" go":""}" type="button" data-q="${esc(l.id)}:${q.r}" data-stop>${esc(q.t)}</button>`:""}</div></div>`};
+const dur=ms=>{const m=Math.max(0,Math.floor(ms/6e4));return m<60?m+" min":m<1440?Math.floor(m/60)+" h":Math.floor(m/1440)+" j"};
+const JCOLS={new:["Reçu le","Attente"],late:["Relance","Prévue le"],rel:["Relance","Prévue le"],other:["Étape","À faire"]};
+const jcells=(g,l)=>{const x=nxt(l),rn=`${Math.min((l.rn||0)+1,GAP.length)} sur ${GAP.length}`;
+  if(g==="new")return[hm(l.at),dur(Date.now()-l.at)];
+  if(g==="late")return[rn,`<span class="late">${esc(fr(l.rd))}</span>`];
+  if(g==="rel")return[rn,"Aujourd'hui"];
+  return[pill(l.etape),esc(x.t)]};
+const jtable=(g,arr)=>`<div style="overflow-x:auto"><table class="tbl jt"><thead><tr><th>Nom</th><th>Plateforme</th><th class="c-pb">Problème</th><th class="c-src">Source</th><th>${JCOLS[g][0]}</th><th>${JCOLS[g][1]}</th><th></th></tr></thead><tbody>${arr.map(l=>{const c=jcells(g,l);
+  return`<tr data-open="${esc(l.id)}" tabindex="0"><td class="c-lead"><b>${esc(l.prenom||"Sans prénom")}</b></td><td class="c-pf">${esc(l.plat||"")}</td><td class="c-pb"><div class="tx">${esc(l.prob||"")}</div></td><td class="c-src">${esc(SRC(l.canal))}</td><td class="c-x1">${g==="new"?esc(c[0]):c[0]}</td><td class="c-x2" data-l="${JCOLS[g][1]}">${g==="new"?esc(c[1]):c[1]}</td><td class="c-go"><button class="b sm" type="button" data-open-btn="${esc(l.id)}">Voir la fiche</button></td></tr>`}).join("")}</tbody></table></div>`;
 
 const jour=()=>{today=day(0);tomorrow=day(1);
   const ls=base().filter(l=>nxt(l).jour);
@@ -493,7 +504,7 @@ const jour=()=>{today=day(0);tomorrow=day(1);
   const k=(v,lb,c,em,go)=>`<button type="button" class="kpi" data-go="${go||""}"><span>${lb}</span><b class="${c||""}">${v}</b>${em?`<em>${em}</em>`:""}</button>`;
   const won=D.filter(l=>["cours","gagne"].includes(l.etape)),wk=D.filter(l=>l.at>Date.now()-7*864e5);
   $("j-kpis").innerHTML=k(G.new.length,"Nouveaux à contacter",G.new.length?"orc":"","le plus vite possible","new")+k(G.late.length,"Relances en retard",G.late.length?"late":"","","late")+k(G.rel.length,"Relances du jour","","","rel")+k(wk.length,"Leads sur 7 jours","",won.length+" client"+(won.length>1?"s":"")+" au total");
-  const sec=(id,t,dot,arr,empty)=>arr.length?`<section class="card" id="g-${id}"><div class="gh"><span class="dot ${dot}"></span>${t}<span class="n">${arr.length}</span></div>${arr.map(row).join("")}</section>`:"";
+  const sec=(id,t,dot,arr,empty)=>arr.length?`<section class="card" id="g-${id}"><div class="gh"><span class="dot ${dot}"></span>${t}<span class="n">${arr.length}</span></div>${jtable(id,arr)}</section>`:"";
   $("j-groups").innerHTML=sec("new","Nouveaux leads","o",G.new)+sec("late","Relances en retard","h",G.late)+sec("rel","À relancer aujourd'hui","",G.rel)+sec("other","Autres actions","",G.other)||`<div class="card empty">Rien à faire pour l'instant. Les nouveaux leads apparaîtront ici.</div>`;
   counts(ls.length)};
 const counts=n=>{$("c-jour").textContent=n||"";$("c-jour").classList.toggle("hotc",!!n);$("c-leads").textContent=D.length||"";
@@ -509,7 +520,7 @@ const leads=()=>{opts();const b=base().filter(l=>match(l,F.q));
   const ch=[["actifs","En cours"],["tous","Tous"],...ET];
   $("fe").innerHTML=ch.map(([k,n])=>{const c=cnt(k);return(c||k===F.e||k==="tous"||k==="actifs")?`<button class="fc${F.e===k?" on":""}" type="button" data-e="${k}">${esc(n)}<b>${c}</b></button>`:""}).join("");
   const ls=b.filter(l=>F.e==="tous"||(F.e==="actifs"?!["perdu","gagne"].includes(l.etape):l.etape===F.e)).sort((a,b)=>b.at-a.at);
-  $("tb").innerHTML=ls.map(l=>{const x=nxt(l);return`<tr data-open="${esc(l.id)}" tabindex="0"><td class="c-lead"><div class="lc"><span class="av${l.etape==="nouveau"?" new":""}">${esc(ini(l.prenom))}</span><div><div class="nm">${esc(l.prenom||"Sans prénom")}<small>${esc(l.ref)}</small></div></div></div></td><td class="c-pf"><span class="chip">${esc(l.plat||"?")}</span></td><td class="c-pb"><div class="tx">${esc(l.prob)}</div></td><td class="c-src"><span class="small" style="color:var(--ink2)">${esc(SRC(l.canal))}</span></td><td class="c-st">${pill(l.etape)}</td><td class="c-nx"><span class="${x.late?"late":""}" style="font-weight:500">${esc(x.t)}</span></td><td class="c-dt dt">${esc(ago(l.at))}</td></tr>`}).join("")||`<tr><td colspan="7" class="empty">Aucun lead ne correspond.</td></tr>`;
+  $("tb").innerHTML=ls.map(l=>{const x=nxt(l);return`<tr data-open="${esc(l.id)}" tabindex="0"><td class="c-lead"><b>${esc(l.prenom||"Sans prénom")}</b></td><td class="c-pf">${esc(l.plat||"")}</td><td class="c-pb"><div class="tx">${esc(l.prob)}</div></td><td class="c-src"><span class="small" style="color:var(--ink2)">${esc(SRC(l.canal))}</span></td><td class="c-st">${pill(l.etape)}</td><td class="c-nx"><span class="${x.late?"late":""}" style="font-weight:500">${esc(x.t)}</span></td><td class="c-dt dt">${esc(ago(l.at))}</td></tr>`}).join("")||`<tr><td colspan="7" class="empty">Aucun lead ne correspond.</td></tr>`;
   $("tcount").textContent=ls.length+" lead"+(ls.length>1?"s":"")+(F.q?` pour « ${F.q} »`:"")};
 
 const pipe=()=>{const b=base();const cols=ET.filter(e=>e[0]!=="perdu");
@@ -551,7 +562,7 @@ const history_=async l=>{const{data,error}=await sb.from("activity").select("act
 const drawer=()=>{const l=D.find(x=>x.id===cur);if(!l)return;const x=nxt(l),a=acts(l),money=["offre","cours","gagne"].includes(l.etape)||l.prix,cp=caps(l),fm=l.form||{};
   const d=digits(l.tel),em=l.email||fm.email||"";
   const keepScroll=$("drw").scrollTop;
-  $("drw").innerHTML=`<div class="dh"><div class="t"><span class="av lg${l.etape==="nouveau"?" new":""}">${esc(ini(l.prenom))}</span><div><h2>${esc(l.prenom||"Sans prénom")}</h2><div class="tags"><span class="small">${esc(l.ref)}</span><span class="chip">${esc(l.plat||"?")}</span>${pill(l.etape)}${l.temp?`<span class="small">${esc(lab(TP,l.temp))}</span>`:""}</div></div><button class="b ghost icon" id="close" type="button" aria-label="Fermer">${I("x")}</button></div>
+  $("drw").innerHTML=`<div class="dh"><div class="t"><div><h2>${esc(l.prenom||"Sans prénom")}</h2><div class="tags"><span class="small">${esc(l.ref)}</span><span class="chip">${esc(l.plat||"?")}</span>${pill(l.etape)}${l.temp?`<span class="small">${esc(lab(TP,l.temp))}</span>`:""}</div></div><button class="b ghost icon" id="close" type="button" aria-label="Fermer">${I("x")}</button></div>
 <div class="contact">${d?`<a class="b sm" href="https://wa.me/${d}" target="_blank" rel="noopener">${I("wa")}WhatsApp</a><a class="b sm" href="tel:+${d}">${I("phone")}Appeler</a>`:""}${l.tel?`<button class="b sm" type="button" data-copy="${esc(l.tel)}">${I("copy")}${esc(l.tel)}</button>`:""}${em?`<a class="b sm" href="mailto:${esc(em)}">${I("mail")}E-mail</a>`:""}</div>
 <div class="nbox ${x.late?"h":x.new?"o":""}"><b>${esc(x.t)}</b>${x.s?` <span class="small">· ${esc(x.s)}</span>`:""}</div>
 ${a?`<div class="dacts">${a}</div>`:""}</div>
