@@ -236,7 +236,7 @@ button.kpi:hover{border-color:var(--mute)}
 .cs p{margin:10px 0 0;white-space:pre-wrap}
 .kv{display:grid;grid-template-columns:9em minmax(0,1fr);gap:5px 12px;font-size:13.5px;margin:12px 0 0}
 .kv dt{color:var(--mute)}.kv dd{margin:0;overflow-wrap:anywhere}
-.pshots{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.pshots img{width:84px;aspect-ratio:3/4;object-fit:cover;border-radius:6px;border:1px solid var(--line);cursor:zoom-in}
+.pshots{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.pshots img{width:84px;aspect-ratio:3/4;object-fit:cover;border-radius:8px;border:2px solid var(--or);cursor:zoom-in;background:var(--soft)}
 label.f{display:grid;gap:5px;font-size:12.5px;color:var(--mute);font-weight:500}
 
 /* Fiche */
@@ -640,10 +640,10 @@ const chiffres=()=>{const won=l=>["cours","gagne"].includes(l.etape);const P=+$(
 const caseHtml=(c,edit)=>{const R=esc(c.ref),ph=(c.captures||[]).filter(url);
   const px=+c.prix?eur(c.prix)+(c.pay?" · "+lab(PAY,c.pay):"")+(+c.recu?" · encaissé "+eur(c.recu):""):"";
   const kv=[["Problème",c.prob],["Compte",c.compte],["Sanction depuis",c.depuis],["Appel fait",c.appel],["Usage",c.usage],["Source",c.canal?SRC(c.canal):""],["Prix",px],["Étape",lab(ET,c.etape)],["Reçu le",fr(c.sent_at)]].filter(x=>x[1]);
-  return`<article class="cs"><div><h3>${esc(c.prenom||R)}<small>${R}</small><span class="chip">${esc(c.plat)}</span></h3><dl class="kv">${kv.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl>${c.resume?`<p>${esc(c.resume)}</p>`:""}${c.notes?`<p class="small"><b style="color:var(--ink)">Notes :</b> ${esc(c.notes)}</p>`:""}${ph.length?`<div class="pshots">${ph.map(p=>`<img src="${esc(url(p))}" alt="Capture" data-big="${esc(url(p))}">`).join("")}</div>`:""}</div>
-  <div>${edit?`<label class="f">Statut<select data-hs="${R}">${HS.map(([k,t])=>`<option value="${k}"${k===c.hs?" selected":""}>${t}</option>`).join("")}</select></label><label class="f">Réponse<textarea data-hc="${R}" placeholder="Récupérable ? Délai ? Infos manquantes ?">${esc(c.hc)}</textarea></label>`:`<span class="small">Réponse du partenaire</span><b>${esc(lab(HS,c.hs))}</b>${c.hc?`<p style="margin:0">« ${esc(c.hc)} »</p>`:`<span class="small">Pas encore de commentaire.</span>`}`}</div></article>`};
+  return`<article class="cs"><div><h3>${esc(c.prenom||R)}<small>${R}</small><span class="chip">${esc(c.plat)}</span></h3><dl class="kv">${kv.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl>${c.resume?`<p>${esc(c.resume)}</p>`:""}${ph.length?`<div class="pshots">${ph.map(p=>`<img src="${esc(url(p))}" alt="Capture" data-big="${esc(url(p))}">`).join("")}</div>`:""}</div>
+  <div>${edit?`<label class="f">Statut<select data-hs="${R}">${HS.map(([k,t])=>`<option value="${k}"${k===c.hs?" selected":""}>${t}</option>`).join("")}</select></label><label class="f">Réponse<textarea data-hc="${R}" placeholder="Récupérable ? Délai ? Infos manquantes ? Prix ?">${esc(c.hc)}</textarea></label>`:`<span class="small">Réponse du partenaire</span><b>${esc(lab(HS,c.hs))}</b>${c.hc?`<p style="margin:0">« ${esc(c.hc)} »</p>`:`<span class="small">Pas encore de commentaire.</span>`}`}</div></article>`};
 const partner=async()=>{const pa=isPartner();
-  $("pnote").textContent=pa?"Vos dossiers. Pour chacun, indiquez s'il est récupérable, le délai et les informations manquantes.":"Exactement ce que voit le partenaire : tout le dossier, notes, captures, source et prix compris. Jamais le téléphone ni l'e-mail.";
+  $("pnote").textContent=pa?"Vos dossiers. Pour chacun, indiquez s'il est récupérable, le délai, les informations manquantes et le prix.":"Exactement ce que voit le partenaire : tout le dossier, captures, source et prix compris. Jamais le téléphone ni l'e-mail.";
   let cs;
   if(pa)cs=PC;
   else{const cnt=k=>D.filter(l=>l.sent_at&&l.partner===k).length;$("ptabs").innerHTML=PARTS.map(([k,n])=>`<button class="fc${PSEL===k?" on":""}" type="button" data-pt="${k}">${n}<b>${cnt(k)}</b></button>`).join("");cs=D.filter(l=>l.sent_at&&l.partner===PSEL).sort((a,b)=>b.sent_at.localeCompare(a.sent_at)).map(l=>({ref:l.ref,prenom:l.prenom,plat:l.plat,prob:l.prob,depuis:l.depuis,canal:l.canal,prix:l.prix,pay:l.pay,recu:l.recu,compte:l.compte,resume:l.resume,notes:l.notes,appel:(l.form||{}).appel,usage:(l.form||{}).usage,budget:(l.form||{}).budget,etape:l.etape,sent_at:l.sent_at,hs:l.hs,hc:l.hc,captures:caps(l).map(c=>c.path)}));await signAll(cs.flatMap(c=>c.captures))}
