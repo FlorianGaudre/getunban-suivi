@@ -281,6 +281,11 @@ label.f{display:grid;gap:5px;font-size:12.5px;color:var(--mute);font-weight:500}
 dialog{border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink);padding:20px;width:min(400px,94vw);box-shadow:var(--sh2)}
 dialog::backdrop{background:#0006}
 dialog h2{font-size:17px;margin-bottom:14px}
+#nl{width:min(540px,94vw);max-height:92vh;overflow:auto}
+.nlg{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px}.nlg .full{grid-column:1/-1}.nlg input,.nlg select{width:100%}.nlg textarea{min-height:72px}
+.nlerr{color:var(--hot);font-size:13px;min-height:0;margin:10px 0 0}.nlerr:empty{display:none}
+.nla{display:flex;justify-content:flex-end;align-items:center;gap:16px;margin-top:18px}
+@media(max-width:560px){.nlg{grid-template-columns:1fr}}
 .col{display:grid;gap:8px;margin-bottom:10px}
 .col .b{justify-content:flex-start}
 #zoom{width:auto;max-width:94vw;padding:8px}#zoom img{max-width:100%;max-height:84vh;display:block;border-radius:8px}
@@ -343,6 +348,7 @@ dialog h2{font-size:17px;margin-bottom:14px}
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="i-today" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
   <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></symbol>
   <symbol id="i-board" viewBox="0 0 24 24"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/></symbol>
@@ -397,13 +403,13 @@ dialog h2{font-size:17px;margin-bottom:14px}
     <div class="mtop"><div class="logo"><i>G</i>GetUnban <b>Suivi</b></div><div class="r"><div class="seg sw hid" id="view2" role="group" aria-label="Je suis"><button type="button" data-as="owner">Florian</button><button type="button" data-as="setter">Thomas</button></div><button class="b ghost icon" id="logout2" type="button" aria-label="Déconnexion"><svg class="ic"><use href="#i-out"/></svg></button></div></div>
 
     <main class="page" id="v-jour">
-      <div class="ph"><h1>Aujourd'hui</h1><span class="sub" id="j-sub"></span></div>
+      <div class="ph"><h1>Aujourd'hui</h1><span class="sub" id="j-sub"></span><div class="r"><button class="b go" type="button" data-add><svg class="ic"><use href="#i-plus"/></svg>Nouveau lead</button></div></div>
       <div class="kpis" id="j-kpis"></div>
       <div class="groups" id="j-groups"></div>
     </main>
 
     <main class="page hid" id="v-leads">
-      <div class="ph"><h1>Tous les leads</h1></div>
+      <div class="ph"><h1>Tous les leads</h1><div class="r"><button class="b go" type="button" data-add><svg class="ic"><use href="#i-plus"/></svg>Nouveau lead</button></div></div>
       <div class="tools">
         <label class="search"><svg class="ic"><use href="#i-search"/></svg><input id="q" type="search" placeholder="Rechercher un prénom, une réf, un numéro…" aria-label="Rechercher"><kbd>/</kbd></label>
         <select id="fs" aria-label="Source"></select>
@@ -448,6 +454,19 @@ dialog h2{font-size:17px;margin-bottom:14px}
 <div class="scrim" id="scrim"></div><aside class="drw" id="drw" aria-label="Fiche du lead"></aside>
 <div class="toast" id="toast" role="status"></div>
 <dialog id="lost"><h2>Pourquoi c'est perdu ?</h2><div class="col" id="lostb"></div><button class="b link" type="button" id="lostx">Annuler</button></dialog>
+<dialog id="nl" aria-labelledby="nl-h"><form id="nlf" novalidate><h2 id="nl-h">Nouveau lead</h2>
+<div class="nlg">
+<label class="f">Prénom<input id="n-pr" autocomplete="off" placeholder="Ex. Sarah"></label>
+<label class="f">Téléphone<input id="n-tel" type="tel" autocomplete="off" placeholder="06 12 34 56 78"></label>
+<label class="f">Plateforme<select id="n-pf"></select></label>
+<label class="f">Problème<select id="n-pb"></select></label>
+<label class="f">Source<select id="n-src"></select></label>
+<label class="f" id="n-rcw">Recommandé par<input id="n-rc" autocomplete="off" placeholder="Facultatif"></label>
+<label class="f full">E-mail<input id="n-em" type="email" autocomplete="off" placeholder="Facultatif"></label>
+<label class="f full">Notes<textarea id="n-nt" placeholder="Ce qu'on sait déjà sur son cas (facultatif)"></textarea></label>
+</div>
+<p class="nlerr" id="n-err" role="alert"></p>
+<div class="nla"><button class="b link" type="button" id="nlx">Annuler</button><button class="b go" type="submit" id="n-ok">Ajouter le lead</button></div></form></dialog>
 <dialog id="zoom"><img id="zimg" alt="Capture agrandie"></dialog>
 
 <script>
@@ -464,7 +483,7 @@ const TP=[["chaud","Chaud"],["tiede","Tiède"],["froid","Froid"]];
 const PAY=[["avant","Avant"],["moitie","50/50"],["apres","Après"]];
 const PERTE=[["prix","Trop cher"],["eligible","Pas éligible"],["nonrecup","Non récupérable"],["injoignable","Ne répond plus"],["ailleurs","Réglé ailleurs ou seul"],["confiance","Pas confiance"],["faux","Faux numéro"],["autre","Autre"]];
 const ACT={premier:"Premier message envoyé",relance:"Relance faite",repondu:"A répondu",offre:"Offre envoyée",accepte:"A accepté l'offre",solde:"Solde encaissé",ko:"Client prévenu : non récupérable",perdu:"Passé en Perdu",annulation:"Action annulée"};
-const SRC=c=>{c=c||"";return /^partenaire:wa(-|$)/.test(c)?"Groupes WhatsApp"+(c.length>13?" ("+c.slice(14)+")":""):c.startsWith("partenaire:")?"Apporteur "+c.split(":")[1].replace(/^./,m=>m.toUpperCase()):({meta_ads:"Meta Ads",meta_clic:"Meta organique",google_ads:"Google Ads",seo_google:"Google (SEO)",seo_autre:"Autre moteur",direct:"Lien direct","whatsapp/groupe":"Groupes WhatsApp"})[c]||(c.startsWith("referral:")?"Site "+c.split(":")[1]:c?c.replace(/^./,m=>m.toUpperCase()):"Inconnue")};
+const SRC=c=>{c=c||"";return /^partenaire:wa(-|$)/.test(c)?"Groupes WhatsApp"+(c.length>13?" ("+c.slice(14)+")":""):c.startsWith("partenaire:")?"Apporteur "+c.split(":")[1].replace(/^./,m=>m.toUpperCase()):({meta_ads:"Meta Ads",meta_clic:"Meta organique",google_ads:"Google Ads",seo_google:"Google (SEO)",seo_autre:"Autre moteur",direct:"Lien direct","whatsapp/groupe":"Groupes WhatsApp",recommandation:"Recommandation",reseaux:"Réseaux sociaux",appel:"Appel ou message direct"})[c]||(c.startsWith("referral:")?"Site "+c.split(":")[1]:c?c.replace(/^./,m=>m.toUpperCase()):"Inconnue")};
 const lab=(a,k)=>(a.find(x=>x[0]===k)||[k,k||""])[1];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 const pad=n=>String(n).padStart(2,"0");
@@ -631,7 +650,7 @@ const partner=async()=>{const pa=isPartner();
   $("hlist").innerHTML=cs.map(c=>caseHtml(c,pa)).join("")||'<div class="card empty">Aucun dossier pour le moment.</div>'};
 
 // --- Fiche -----------------------------------------------------------------
-const FORM=[["anciennete","Sanction depuis"],["appel","Appel fait"],["usage","Usage"],["budget","Budget"],["utm_campaign","Campagne"],["canal_premier","Première source"]];
+const FORM=[["reco","Recommandé par"],["anciennete","Sanction depuis"],["appel","Appel fait"],["usage","Usage"],["budget","Budget"],["utm_campaign","Campagne"],["canal_premier","Première source"]];
 const actLabel=a=>ACT[a]||(a.startsWith("étape : ")?"Étape : "+lab(ET,a.slice(8)):a.replace(/^./,m=>m.toUpperCase()));
 const histHtml=l=>{const h=HIST[l.id];if(!h)return'<p class="small" style="margin:0">Chargement…</p>';
   const who=a=>a.as_setter?"Thomas":NAMES[a.actor]||"";
@@ -720,6 +739,30 @@ $("drw").addEventListener("change",async e=>{const l=cl();if(!l)return;const id=
 const askLost=l=>{LOST=l.id;$("lostb").innerHTML=PERTE.filter(p=>p[0]!=="nonrecup").map(([k,n])=>`<button class="b" type="button" data-why="${k}">${n}</button>`).join("");$("lost").showModal()};
 $("lost").addEventListener("click",e=>{const b=e.target.closest("[data-why]");if(b){$("lost").close();const l=D.find(x=>x.id===LOST);if(l)act(l,"perdu",b.dataset.why)}if(e.target.id==="lostx")$("lost").close()});
 $("zoom").addEventListener("click",()=>$("zoom").close());
+
+// Ajout manuel d'un lead (recommandations, appels…)
+const NPF=["Instagram","Facebook","TikTok","Snapchat","Chaîne YouTube","WhatsApp","Business Manager","Compte publicitaire","Reddit","Autre"];
+const NPB=["Compte banni","Compte suspendu","Compte désactivé","Compte piraté","Chaîne YouTube supprimée","Chaîne YouTube suspendue","Restriction publicitaire","Compte inaccessible / autre"];
+const NSRC=[["recommandation","Recommandation"],["whatsapp/groupe","Groupes WhatsApp"],["reseaux","Réseaux sociaux"],["appel","Appel ou message direct"],["autre","Autre"]];
+const o_=(v,t)=>`<option value="${esc(v)}">${esc(t)}</option>`;
+$("n-pf").innerHTML=o_("","À préciser")+NPF.map(x=>o_(x,x)).join("");
+$("n-pb").innerHTML=o_("","À préciser")+NPB.map(x=>o_(x,x)).join("");
+$("n-src").innerHTML=NSRC.map(([k,n])=>o_(k,n)).join("");
+const rcTog=()=>$("n-rcw").classList.toggle("hid",$("n-src").value!=="recommandation");
+$("n-src").addEventListener("change",rcTog);
+const addOpen=()=>{$("nlf").reset();$("n-err").textContent="";rcTog();closeL();$("nl").showModal();setTimeout(()=>$("n-pr").focus(),30)};
+document.addEventListener("click",e=>{if(e.target.closest("[data-add]"))addOpen()});
+$("nlx").addEventListener("click",()=>$("nl").close());
+$("nlf").addEventListener("submit",async e=>{e.preventDefault();const v=id=>$(id).value.trim(),err=t=>{$("n-err").textContent=t};
+  const d=digits(v("n-tel"));if(d.length<9){err("Indique un numéro de téléphone valide.");return $("n-tel").focus()}
+  const em=v("n-em");if(em&&!/^\S+@\S+\.\S+$/.test(em)){err("L'e-mail n'a pas l'air correct.");return $("n-em").focus()}
+  const dup=D.find(l=>digits(l.tel)===d);if(dup){$("nl").close();openL(dup.id);return toast("Ce numéro existe déjà ("+dup.ref+"). Fiche ouverte.")}
+  const src=$("n-src").value,form={import:"manuel"};if(src==="recommandation"&&v("n-rc"))form.reco=v("n-rc");
+  const row={prenom:v("n-pr")||null,tel:"+"+d,email:em||null,plat:$("n-pf").value||null,prob:$("n-pb").value||null,canal:src,form,notes:v("n-nt")||null,etape:"nouveau"};
+  const b=$("n-ok");b.disabled=true;
+  const{data,error}=await sb.from("leads").insert(row).select().single();b.disabled=false;
+  if(error){err("Enregistrement impossible : "+error.message);return}
+  D.unshift(norm(data));$("nl").close();all();openL(data.id);toast("Lead ajouté ("+data.ref+").")});
 $("hlist").addEventListener("click",e=>{const i=e.target.closest("[data-big]");if(i){$("zimg").src=i.dataset.big;$("zoom").showModal()}});
 
 const shrink=f=>new Promise((ok,ko)=>{const r=new FileReader();r.onerror=ko;r.onload=()=>{const im=new Image();im.onerror=ko;im.onload=()=>{const k=Math.min(1,1400/Math.max(im.width,im.height));const c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);c.toBlob(b=>b?ok(b):ko(new Error("image illisible")),"image/jpeg",.8)};im.src=r.result};r.readAsDataURL(f)});
@@ -780,6 +823,7 @@ const route=()=>{let h=location.hash||"#aujourdhui";const ow=owner(),pa=isPartne
   ["jour","leads","pipe","chif","pa"].forEach(k=>$("v-"+k).classList.toggle("hid",k!==V));
   document.querySelectorAll("[data-v]").forEach(a=>a.classList.toggle("on",a.dataset.v===V));
   document.querySelectorAll(".ow").forEach(a=>a.classList.toggle("hid",!ow));
+  document.querySelectorAll("[data-add]").forEach(b=>b.classList.toggle("hid",role()!=="owner"));
   $("v-app").classList.toggle("pa",pa);
   $("pah").textContent=pa?"Espace "+ME.label:"Partenaires";$("ptabs").classList.toggle("hid",pa);
   closeL();all();window.scrollTo(0,0)};
