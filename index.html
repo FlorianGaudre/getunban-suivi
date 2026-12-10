@@ -125,6 +125,16 @@ button.kpi:hover{border-color:var(--mute)}
 .tbl td{color:var(--ink2);font-size:13.5px}
 .tbl td b{color:var(--ink);font-weight:600;font-size:14px}
 .tbl .late{color:var(--hot);font-weight:600}
+.tbl .mu{color:var(--mute);font-size:12px;display:block;margin-top:3px}
+.tbl td.c-nx{white-space:normal;line-height:1.2}
+.tag{display:inline-block;font-size:12.5px;font-weight:600;padding:3px 9px;border-radius:6px;white-space:nowrap;line-height:1.35}
+.t-now{background:var(--orsoft);color:light-dark(#c2410c,#ff8a4c)}
+.t-late{background:var(--hotsoft);color:var(--hot)}
+.t-soon{background:var(--soft);color:var(--ink2)}
+.t-wait{background:none;color:var(--ink2);box-shadow:inset 0 0 0 1px var(--line)}
+.t-none{background:none;color:var(--mute)}
+.tbl tr.u-now td:first-child{box-shadow:inset 3px 0 0 var(--or)}
+.tbl tr.u-late td:first-child{box-shadow:inset 3px 0 0 var(--hot)}
 .jt th:first-child,.jt td:first-child{padding-left:18px}
 .jt{table-layout:fixed}
 .jt th:last-child,.jt td:last-child{padding-right:18px;text-align:right}
@@ -271,6 +281,9 @@ dialog h2{font-size:17px;margin-bottom:14px}
   .mtop{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--panel);position:sticky;top:0;z-index:4}
   .mtop .r{margin-left:auto;display:flex;gap:6px;align-items:center}
   .mtop select{max-width:150px;min-height:32px;font-size:13px}
+  .tbl tr.u-now td:first-child,.tbl tr.u-late td:first-child{box-shadow:none}
+  .tbl tr.u-now{box-shadow:inset 3px 0 0 var(--or)}.tbl tr.u-late{box-shadow:inset 3px 0 0 var(--hot)}
+  .tbl .c-nx .mu{display:inline;margin-left:8px}
   .stg button:not(.cu){font-size:0;padding:0}
   .stg button{height:10px}.stg button.cu{flex:2.5;font-size:0}
   .tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;background:var(--panel);border-top:1px solid var(--line);z-index:5;padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
@@ -508,6 +521,25 @@ const quick=l=>{const m=acts(l).match(/data-r="(\w+)">([^<]+)</);return m&&m[1]!
 // --- Vues -----------------------------------------------------------------
 const base=()=>D.filter(l=>(F.s==="all"||SRC(l.canal)===F.s)&&(F.p==="all"||l.plat===F.p));
 const waBtn=l=>{const d=digits(l.tel);return d?`<a class="b icon sm" href="https://wa.me/${d}" target="_blank" rel="noopener" title="Ouvrir WhatsApp" aria-label="Ouvrir WhatsApp" data-stop>${I("wa")}</a>`:""};
+// Urgence : late (rouge), now (orange), soon (gris), wait, none
+const urg=l=>{if(l.etape==="nouveau")return"now";
+  if(REL.includes(l.etape)&&l.rd)return l.rd<today?"late":l.rd===today?"now":"soon";
+  if(l.etape==="partenaire")return l.sent_at&&!["ok","ko"].includes(l.hs)?"wait":"now";
+  if(l.etape==="gagne"&&reste(l))return"now";
+  if(l.etape==="cours")return"wait";return"none"};
+const nxCell=(l,x)=>{const u=urg(l),T=(t,d)=>`<span class="tag t-${u}">${esc(t)}</span>${d?`<span class="mu">${esc(d)}</span>`:""}`;
+  const rn=`relance ${Math.min(l.rn+1,GAP.length)}/${GAP.length}`;
+  if(l.etape==="nouveau")return T("À contacter","reçu "+ago(l.at));
+  if(REL.includes(l.etape)&&l.rd){const w=l.etape==="offre"?"Relancer l'offre":"Relancer";
+    if(u==="late")return T("Relance en retard","prévue le "+fr(l.rd)+" · "+rn);
+    if(u==="now")return T(w+" aujourd'hui",rn);
+    return T(l.rd===tomorrow?w+" demain":w+" le "+fr(l.rd),rn)}
+  if(l.etape==="partenaire"){if(!l.sent_at)return T("Envoyer au partenaire");if(l.hs==="ok")return T("Envoyer l'offre","récupérable");if(l.hs==="ko")return T("Prévenir le client","non récupérable");return T("Attente partenaire","envoyé le "+fr(l.sent_at))}
+  if(l.etape==="cours")return T("Récupération en cours");
+  if(l.etape==="gagne"&&reste(l))return T("Solde à encaisser",eur(reste(l)));
+  if(l.etape==="perdu")return`<span class="mu">${esc(l.perte?lab(PERTE,l.perte):"Perdu")}</span>`;
+  if(l.etape==="gagne")return`<span class="mu">Terminé</span>`;
+  return T(x.t)};
 const dur=ms=>{const m=Math.max(0,Math.floor(ms/6e4));return m<60?m+" min":m<1440?Math.floor(m/60)+" h":Math.floor(m/1440)+" j"};
 const JCOLS={new:["Reçu le","Attente"],late:["Relance","Prévue le"],rel:["Relance","Prévue le"],other:["Étape","À faire"]};
 const jcells=(g,l)=>{const x=nxt(l),rn=`${Math.min((l.rn||0)+1,GAP.length)} sur ${GAP.length}`;
@@ -541,8 +573,8 @@ const leads=()=>{opts();const b=base().filter(l=>match(l,F.q));
   const cnt=k=>k==="tous"?b.length:k==="actifs"?b.filter(l=>!["perdu","gagne"].includes(l.etape)).length:b.filter(l=>l.etape===k).length;
   const ch=[["actifs","En cours"],["tous","Tous"],...ET];
   $("fe").innerHTML=ch.map(([k,n])=>{const c=cnt(k);return(c||k===F.e||k==="tous"||k==="actifs")?`<button class="fc${F.e===k?" on":""}" type="button" data-e="${k}">${esc(n)}<b>${c}</b></button>`:""}).join("");
-  const ls=b.filter(l=>F.e==="tous"||(F.e==="actifs"?!["perdu","gagne"].includes(l.etape):l.etape===F.e)).sort((a,b)=>b.at-a.at);
-  $("tb").innerHTML=ls.map(l=>{const x=nxt(l);return`<tr data-open="${esc(l.id)}" tabindex="0"><td class="c-lead"><b>${esc(l.prenom||"Sans prénom")}</b></td><td class="c-pf">${esc(l.plat||"")}</td><td class="c-pb"><div class="tx">${esc(l.prob)}</div></td><td class="c-src"><span class="small" style="color:var(--ink2)">${esc(SRC(l.canal))}</span></td><td class="c-st">${pill(l.etape)}</td><td class="c-nx"><span class="${x.late?"late":""}" style="font-weight:500">${esc(x.t)}</span></td><td class="c-dt dt">${esc(ago(l.at))}</td></tr>`}).join("")||`<tr><td colspan="7" class="empty">Aucun lead ne correspond.</td></tr>`;
+  const ls=b.filter(l=>F.e==="tous"||(F.e==="actifs"?!["perdu","gagne"].includes(l.etape):l.etape===F.e)).sort((a,b)=>{const R={late:0,now:1,soon:2,wait:3,none:4};return R[urg(a)]-R[urg(b)]||b.at-a.at});
+  $("tb").innerHTML=ls.map(l=>{const x=nxt(l);return`<tr data-open="${esc(l.id)}" tabindex="0" class="u-${urg(l)}"><td class="c-lead"><b>${esc(l.prenom||"Sans prénom")}</b></td><td class="c-pf">${esc(l.plat||"")}</td><td class="c-pb"><div class="tx">${esc(l.prob)}</div></td><td class="c-src"><span class="small" style="color:var(--ink2)">${esc(SRC(l.canal))}</span></td><td class="c-st">${pill(l.etape)}</td><td class="c-nx">${nxCell(l,x)}</td><td class="c-dt dt">${esc(ago(l.at))}</td></tr>`}).join("")||`<tr><td colspan="7" class="empty">Aucun lead ne correspond.</td></tr>`;
   $("tcount").textContent=ls.length+" lead"+(ls.length>1?"s":"")+(F.q?` pour « ${F.q} »`:"")};
 
 const pipe=()=>{const b=base();const cols=ET.filter(e=>e[0]!=="perdu");
