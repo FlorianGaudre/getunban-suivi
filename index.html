@@ -499,7 +499,7 @@ const jtable=(g,arr)=>`<div style="overflow-x:auto"><table class="tbl jt"><thead
 const jour=()=>{today=day(0);tomorrow=day(1);
   const ls=base().filter(l=>nxt(l).jour);
   const G={new:[],late:[],rel:[],other:[]};ls.forEach(l=>G[nxt(l).g||"other"].push(l));
-  G.new.sort((a,b)=>a.at-b.at);G.late.sort((a,b)=>a.rd.localeCompare(b.rd));G.rel.sort((a,b)=>a.at-b.at);
+  G.new.sort((a,b)=>b.at-a.at);G.late.sort((a,b)=>a.rd.localeCompare(b.rd));G.rel.sort((a,b)=>a.at-b.at);
   const h=new Date().getHours();$("j-sub").textContent=(h<12?"Bonjour":h<18?"Bon après-midi":"Bonsoir")+(ME?" "+(VIEW==="setter"?"Thomas":ME.label):"")+". "+(ls.length?`${ls.length} chose${ls.length>1?"s":""} à faire.`:"Tout est à jour.");
   const k=(v,lb,c,em,go)=>`<button type="button" class="kpi" data-go="${go||""}"><span>${lb}</span><b class="${c||""}">${v}</b>${em?`<em>${em}</em>`:""}</button>`;
   const won=D.filter(l=>["cours","gagne"].includes(l.etape)),wk=D.filter(l=>l.at>Date.now()-7*864e5);
