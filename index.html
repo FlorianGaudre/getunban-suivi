@@ -382,7 +382,7 @@ dialog h2{font-size:17px;margin-bottom:14px}
       <a class="nv" href="#pipeline" data-v="pipe"><svg class="ic"><use href="#i-board"/></svg>Pipeline</a>
       <div class="grp ow">Pilotage</div>
       <a class="nv ow" href="#chiffres" data-v="chif"><svg class="ic"><use href="#i-chart"/></svg>Chiffres</a>
-      <a class="nv ow" href="#partenaire-1" data-v="pa"><svg class="ic"><use href="#i-hand"/></svg>Partenaire 1<span class="ct" id="c-pa"></span></a>
+      <a class="nv ow" href="#partenaires" data-v="pa"><svg class="ic"><use href="#i-hand"/></svg>Partenaires<span class="ct" id="c-pa"></span></a>
     </nav>
     <div class="me">
       <div class="u"><span id="who"></span></div>
@@ -429,7 +429,7 @@ dialog h2{font-size:17px;margin-bottom:14px}
     </main>
 
     <main class="page hid" id="v-pa">
-      <div class="ph"><h1 id="pah">Partenaire 1</h1><span class="sub" id="pnote"></span></div>
+      <div class="ph"><h1 id="pah">Partenaires</h1><span class="sub" id="pnote"></span></div><div class="chips" id="ptabs" style="margin-bottom:16px"></div>
       <div class="cases" id="hlist"></div>
     </main>
   </div>
@@ -439,7 +439,7 @@ dialog h2{font-size:17px;margin-bottom:14px}
     <a href="#leads" data-v="leads"><svg class="ic"><use href="#i-list"/></svg>Leads</a>
     <a href="#pipeline" data-v="pipe"><svg class="ic"><use href="#i-board"/></svg>Pipeline</a>
     <a href="#chiffres" data-v="chif" class="ow"><svg class="ic"><use href="#i-chart"/></svg>Chiffres</a>
-    <a href="#partenaire-1" data-v="pa" class="ow"><svg class="ic"><use href="#i-hand"/></svg>Partenaire</a>
+    <a href="#partenaires" data-v="pa" class="ow"><svg class="ic"><use href="#i-hand"/></svg>Partenaire</a>
   </nav>
 </div>
 
@@ -460,7 +460,7 @@ const GAP=[1,2,4,7];
 const HS=[["analyse","À analyser"],["ok","Récupérable"],["ko","Non récupérable"],["cours","En cours"],["fait","Récupéré"],["echec","Échec"]];
 const TP=[["chaud","Chaud"],["tiede","Tiède"],["froid","Froid"]];
 const PAY=[["avant","Avant"],["moitie","50/50"],["apres","Après"]];
-const PERTE=[["prix","Trop cher"],["eligible","Pas éligible"],["nonrecup","Non récupérable"],["injoignable","Ne répond plus"],["ailleurs","Réglé ailleurs ou seul"],["confiance","Pas confiance"],["autre","Autre"]];
+const PERTE=[["prix","Trop cher"],["eligible","Pas éligible"],["nonrecup","Non récupérable"],["injoignable","Ne répond plus"],["ailleurs","Réglé ailleurs ou seul"],["confiance","Pas confiance"],["faux","Faux numéro"],["autre","Autre"]];
 const ACT={premier:"Premier message envoyé",relance:"Relance faite",repondu:"A répondu",offre:"Offre envoyée",accepte:"A accepté l'offre",solde:"Solde encaissé",ko:"Client prévenu : non récupérable",perdu:"Passé en Perdu",annulation:"Action annulée"};
 const SRC=c=>{c=c||"";return /^partenaire:wa(-|$)/.test(c)?"Groupes WhatsApp"+(c.length>13?" ("+c.slice(14)+")":""):c.startsWith("partenaire:")?"Apporteur "+c.split(":")[1].replace(/^./,m=>m.toUpperCase()):({meta_ads:"Meta Ads",meta_clic:"Meta organique",google_ads:"Google Ads",seo_google:"Google (SEO)",seo_autre:"Autre moteur",direct:"Lien direct","whatsapp/groupe":"Groupes WhatsApp"})[c]||(c.startsWith("referral:")?"Site "+c.split(":")[1]:c?c.replace(/^./,m=>m.toUpperCase()):"Inconnue")};
 const lab=(a,k)=>(a.find(x=>x[0]===k)||[k,k||""])[1];
@@ -477,6 +477,10 @@ const ago=t=>{const m=Math.floor((Date.now()-t)/6e4);if(m<1)return"à l'instant"
 const hm=t=>{const d=new Date(t);return fr(ymd(d))+" "+pad(d.getHours())+":"+pad(d.getMinutes())};
 const digits=t=>{let d=String(t||"").replace(/[^\d+]/g,"");if(d.startsWith("+"))d=d.slice(1);else if(d.startsWith("00"))d=d.slice(2);else if(/^0\d{9}$/.test(d))d="33"+d.slice(1);if(/^330\d{9}$/.test(d))d="33"+d.slice(3);return d};
 const I=(n,c)=>`<svg class="ic${c?" "+c:""}"><use href="#i-${n}"/></svg>`;
+const PARTS=[["p1","Partenaire 1"],["p2","Partenaire 2"],["p3","Partenaire 3"]];
+let PSEL="p1";
+const plab=k=>lab(PARTS,k)||"Partenaire";
+const lastP=()=>{try{return localStorage.getItem("gu_pt")||"p1"}catch(_){return"p1"}};
 const pill=e=>`<span class="pill st-${esc(e)}">${esc(lab(ET,e))}</span>`;
 
 let ME=null,VIEW="owner",D=[],CAPS={},URLS={},PC=[],NAMES={},F={e:"actifs",s:"all",p:"all",q:""},cur=null,UNDO=null,LOST=null,V="jour",HIST={};
@@ -579,7 +583,7 @@ const jour=()=>{today=day(0);tomorrow=day(1);
   counts(ls.length)};
 const counts=n=>{$("c-jour").textContent=n||"";$("c-jour").classList.toggle("hotc",!!n);$("c-leads").textContent=D.length||"";
   const m=$("m-jour");m.textContent=n;m.classList.toggle("hid",!n);
-  const pa=D.filter(l=>l.sent_at&&l.partner==="p1"&&l.etape==="partenaire").length;$("c-pa").textContent=pa||""};
+  const pa=D.filter(l=>l.sent_at&&l.etape==="partenaire").length;$("c-pa").textContent=pa||""};
 
 const opts=()=>{const ss=[...new Set(D.map(l=>SRC(l.canal)))].sort(),ps=[...new Set(D.map(l=>l.plat).filter(Boolean))].sort();
   $("fs").innerHTML=`<option value="all">Toutes les sources</option>`+ss.map(s=>`<option${F.s===s?" selected":""}>${esc(s)}</option>`).join("");
@@ -621,7 +625,7 @@ const partner=async()=>{const pa=isPartner();
   $("pnote").textContent=pa?"Vos dossiers. Pour chacun, indiquez s'il est récupérable, le délai et les informations manquantes.":"Exactement ce que voit le partenaire : tout le dossier, notes, captures, source et prix compris. Jamais le téléphone ni l'e-mail.";
   let cs;
   if(pa)cs=PC;
-  else{cs=D.filter(l=>l.sent_at&&l.partner==="p1").sort((a,b)=>b.sent_at.localeCompare(a.sent_at)).map(l=>({ref:l.ref,prenom:l.prenom,plat:l.plat,prob:l.prob,depuis:l.depuis,canal:l.canal,prix:l.prix,pay:l.pay,recu:l.recu,compte:l.compte,resume:l.resume,notes:l.notes,appel:(l.form||{}).appel,usage:(l.form||{}).usage,budget:(l.form||{}).budget,etape:l.etape,sent_at:l.sent_at,hs:l.hs,hc:l.hc,captures:caps(l).map(c=>c.path)}));await signAll(cs.flatMap(c=>c.captures))}
+  else{const cnt=k=>D.filter(l=>l.sent_at&&l.partner===k).length;$("ptabs").innerHTML=PARTS.map(([k,n])=>`<button class="fc${PSEL===k?" on":""}" type="button" data-pt="${k}">${n}<b>${cnt(k)}</b></button>`).join("");cs=D.filter(l=>l.sent_at&&l.partner===PSEL).sort((a,b)=>b.sent_at.localeCompare(a.sent_at)).map(l=>({ref:l.ref,prenom:l.prenom,plat:l.plat,prob:l.prob,depuis:l.depuis,canal:l.canal,prix:l.prix,pay:l.pay,recu:l.recu,compte:l.compte,resume:l.resume,notes:l.notes,appel:(l.form||{}).appel,usage:(l.form||{}).usage,budget:(l.form||{}).budget,etape:l.etape,sent_at:l.sent_at,hs:l.hs,hc:l.hc,captures:caps(l).map(c=>c.path)}));await signAll(cs.flatMap(c=>c.captures))}
   $("hlist").innerHTML=cs.map(c=>caseHtml(c,pa)).join("")||'<div class="card empty">Aucun dossier pour le moment.</div>'};
 
 // --- Fiche -----------------------------------------------------------------
@@ -667,7 +671,7 @@ const drawer=()=>{const l=D.find(x=>x.id===cur);if(!l)return;const x=nxt(l),a=ac
 ${cp.length?`<div class="shots">${cp.map(c=>`<figure class="shot"><button type="button" class="zb" data-zoom="${esc(c.path)}" aria-label="Agrandir"><img src="${esc(url(c.path))}" alt=""></button><button class="b link" type="button" data-del="${esc(c.id)}">Retirer</button></figure>`).join("")}</div>`:""}</div>
 ${money?`<div class="sec"><h3>Offre</h3><div class="grid2"><label class="f">Prix (€)<input id="f-px" type="number" min="0" step="10" value="${esc(l.prix||"")}" style="width:7.5em"></label><div style="display:grid;gap:5px;font-size:12.5px;color:var(--mute);font-weight:500">Paiement<div class="seg" id="f-pay">${PAY.map(([k,n])=>`<button type="button" data-v="${k}" class="${k===l.pay?"on":""}">${n}</button>`).join("")}</div></div><label class="f">Encaissé (€)<input id="f-rc" type="number" min="0" step="10" value="${esc(l.recu||"")}" style="width:7.5em"></label></div>${l.prix?`<p class="small" style="margin:10px 0 0">${l.recu?"Encaissé "+eur(l.recu):"Rien encaissé"}${reste(l)?", reste "+eur(reste(l)):", tout est payé"}.</p>`:""}</div>`:""}
 <div class="sec" id="sec-dos"><h3>Dossier partenaire</h3><textarea id="f-rs" placeholder="Un mot pour le partenaire (facultatif). Sans nom ni numéro." aria-label="Message au partenaire">${esc(l.resume)}</textarea>
-<div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center">${l.sent_at?`<span class="small">Partenaire 1 · ${fr(l.sent_at)} · <b style="color:var(--ink)">${esc(lab(HS,l.hs))}</b>${l.hc?` · « ${esc(l.hc)} »`:""}</span>`:`<button class="b dark" id="send" type="button">Envoyer au Partenaire 1</button><span class="small">Il verra tout le dossier, sauf le téléphone et l'e-mail.</span>`}</div></div>
+<div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center">${l.sent_at?`<span class="small">${esc(plab(l.partner))} · ${fr(l.sent_at)} · <b style="color:var(--ink)">${esc(lab(HS,l.hs))}</b>${l.hc?` · « ${esc(l.hc)} »`:""}</span>`:`<select id="f-pt" aria-label="Partenaire">${PARTS.map(([k,n])=>`<option value="${k}"${k===lastP()?" selected":""}>${n}</option>`).join("")}</select><button class="b dark" id="send" type="button">Envoyer le dossier</button><span class="small">Il verra tout le dossier, sauf le téléphone et l'e-mail.</span>`}</div></div>
 <div class="sec" style="border-bottom:0"><h3>Historique</h3><div id="hist">${histHtml(l)}</div></div>`;
   $("drw").scrollTop=keepScroll;if(!HIST[l.id])history_(l)};
 
@@ -696,7 +700,7 @@ $("drw").addEventListener("click",async e=>{const l=cl();if(!l)return;
   if(e.target.closest("#close"))return closeL();
   const cp=e.target.closest("[data-copy]");if(cp){try{await navigator.clipboard.writeText(cp.dataset.copy);toast("Numéro copié.")}catch(_){toast(cp.dataset.copy)}return}
   const toDos=()=>{const s=$("sec-dos");if(s){s.scrollIntoView({behavior:"smooth",block:"start"});setTimeout(()=>{if($("f-rs"))$("f-rs").focus({preventScroll:true})},350)}};
-  const st=e.target.closest("[data-st]");if(st){const v=st.dataset.st;if(v==="partenaire"&&!l.sent_at){toDos();return toast("Clique sur « Envoyer au Partenaire 1 » pour lui transmettre le dossier.")}return setEtape(l,v)}
+  const st=e.target.closest("[data-st]");if(st){const v=st.dataset.st;if(v==="partenaire"&&!l.sent_at){toDos();return toast("Choisis le partenaire puis clique sur « Envoyer le dossier ».")}return setEtape(l,v)}
   const r=e.target.closest("[data-r]");if(r){const v=r.dataset.r;if(v==="perdu")return askLost(l);if(v==="todossier")return toDos();if(v==="rouvrir")return setEtape(l,"discussion");if(v==="recupere")return setEtape(l,"gagne");act(l,v);return}
   const z=e.target.closest("[data-zoom]");if(z){$("zimg").src=url(z.dataset.zoom);$("zoom").showModal();return}
   const dl=e.target.closest("[data-del]");if(dl){const arr=caps(l),i=arr.findIndex(c=>c.id===dl.dataset.del);if(i<0)return;const c=arr.splice(i,1)[0];all();let undone=false;
@@ -704,7 +708,7 @@ $("drw").addEventListener("click",async e=>{const l=cl();if(!l)return;
     setTimeout(async()=>{if(undone)return;const{error}=await sb.from("captures").delete().eq("id",c.id);if(error)return fail(error);await sb.storage.from("captures").remove([c.path]);log(l,"capture retirée")},7200);return}
   const py=e.target.closest("#f-pay button");if(py){put(l,{pay:py.dataset.v});return}
   if(e.target.id==="send"){const resume=$("f-rs").value.trim();
-    if(await put(l,{resume,partner:"p1",sent_at:new Date().toISOString(),hs:"analyse",etape:"partenaire",rd:""},"dossier envoyé"))toast("Dossier envoyé au Partenaire 1.")}});
+    const pt=$("f-pt").value;try{localStorage.setItem("gu_pt",pt)}catch(_){}if(await put(l,{resume,partner:pt,sent_at:new Date().toISOString(),hs:"analyse",etape:"partenaire",rd:""},"dossier envoyé"))toast("Dossier envoyé au "+plab(pt)+".")}});
 $("drw").addEventListener("change",async e=>{const l=cl();if(!l)return;const id=e.target.id,v=e.target.value;
   if(id==="f-img")return addImgs(e.target.files);
   if(id==="f-et")return setEtape(l,v);
@@ -737,6 +741,7 @@ document.addEventListener("click",e=>{
   if(e.target.closest("[data-stop]"))return;
   const o=e.target.closest(".page [data-open]");if(o)return openL(o.dataset.open);
   const g=e.target.closest("[data-go]");if(g&&g.dataset.go){const s=$("g-"+g.dataset.go);if(s)s.scrollIntoView({behavior:"smooth",block:"start"});return}
+  const ptb=e.target.closest("[data-pt]");if(ptb){PSEL=ptb.dataset.pt;partner();return}
   const fe=e.target.closest("[data-e]");if(fe){F.e=fe.dataset.e;leads();return}
   const e2=e.target.closest("[data-e2]");if(e2){F.e=e2.dataset.e2}});
 document.addEventListener("keydown",e=>{
@@ -760,21 +765,21 @@ $("board").addEventListener("dragstart",e=>{const c=e.target.closest(".kc");if(!
 $("board").addEventListener("dragend",e=>{const c=e.target.closest(".kc");if(c)c.classList.remove("drag");document.querySelectorAll(".colk.over").forEach(x=>x.classList.remove("over"))});
 $("board").addEventListener("dragover",e=>{const c=e.target.closest(".colk");if(c&&DRAG){e.preventDefault();document.querySelectorAll(".colk.over").forEach(x=>x!==c&&x.classList.remove("over"));c.classList.add("over")}});
 $("board").addEventListener("drop",e=>{const c=e.target.closest(".colk");if(!c||!DRAG)return;e.preventDefault();c.classList.remove("over");const l=D.find(x=>x.id===DRAG);DRAG=null;if(!l)return;const v=c.dataset.col;
-  if(v==="partenaire"&&!l.sent_at){openL(l.id);return toast("Clique sur « Envoyer au Partenaire 1 » pour lui transmettre le dossier.")}
+  if(v==="partenaire"&&!l.sent_at){openL(l.id);return toast("Choisis le partenaire puis clique sur « Envoyer le dossier ».")}
   setEtape(l,v)});
 
 const route=()=>{let h=location.hash||"#aujourdhui";const ow=owner(),pa=isPartner();
   if(h.startsWith("#access_token")||h.startsWith("#error"))h="#aujourdhui";
-  if(pa){if(h!=="#partenaire-1")history.replaceState(null,"","#partenaire-1");h="#partenaire-1"}
-  else{const ok=ow?["#aujourdhui","#leads","#pipeline","#chiffres","#partenaire-1"]:["#aujourdhui","#leads","#pipeline"];
-    if(ow&&h.startsWith("#partenaire"))h="#partenaire-1";
+  if(pa){if(h!=="#dossiers")history.replaceState(null,"","#dossiers");h="#dossiers"}
+  else{const ok=ow?["#aujourdhui","#leads","#pipeline","#chiffres","#partenaires"]:["#aujourdhui","#leads","#pipeline"];
+    if(ow&&h.startsWith("#partenaire")&&h!=="#partenaires"){h="#partenaires";history.replaceState(null,"",h)}
     if(!ok.includes(h)){h="#aujourdhui";history.replaceState(null,"",h)}}
-  V={"#aujourdhui":"jour","#leads":"leads","#pipeline":"pipe","#chiffres":"chif","#partenaire-1":"pa"}[h];
+  V={"#aujourdhui":"jour","#leads":"leads","#pipeline":"pipe","#chiffres":"chif","#partenaires":"pa","#dossiers":"pa"}[h];
   ["jour","leads","pipe","chif","pa"].forEach(k=>$("v-"+k).classList.toggle("hid",k!==V));
   document.querySelectorAll("[data-v]").forEach(a=>a.classList.toggle("on",a.dataset.v===V));
   document.querySelectorAll(".ow").forEach(a=>a.classList.toggle("hid",!ow));
   $("v-app").classList.toggle("pa",pa);
-  $("pah").textContent=pa?"Espace "+ME.label:"Partenaire 1";
+  $("pah").textContent=pa?"Espace "+ME.label:"Partenaires";$("ptabs").classList.toggle("hid",pa);
   closeL();all();window.scrollTo(0,0)};
 window.addEventListener("hashchange",route);
 
