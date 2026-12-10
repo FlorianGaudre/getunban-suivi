@@ -66,12 +66,34 @@ textarea{width:100%;min-height:80px;resize:vertical;line-height:1.5}
 .side .grp{font-size:11.5px;color:var(--mute);font-weight:500;padding:14px 9px 4px;text-transform:uppercase;letter-spacing:.04em}
 .side .me{margin-top:auto;border-top:1px solid var(--line);padding:12px 4px 0;display:grid;gap:8px}
 .me .u{display:flex;align-items:center;gap:9px;font-weight:600}
-.me select{width:100%}
+.seg.sw{display:flex;width:100%}.seg.sw button{flex:1;font-weight:500}
+.mtop .seg.sw{width:auto}
+/* Fiche : barre d'étapes */
+.stg{display:flex;gap:3px;margin-top:16px}
+.stg button{flex:1 1 auto;border:0;background:var(--soft);color:var(--mute);font-size:11.5px;font-weight:600;height:30px;padding:0 6px 0 13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 50%,calc(100% - 8px) 100%,0 100%,8px 50%)}
+.stg button:first-child{clip-path:polygon(0 0,calc(100% - 8px) 0,100% 50%,calc(100% - 8px) 100%,0 100%);border-radius:6px 0 0 6px;padding-left:8px}
+.stg button:last-child{clip-path:polygon(0 0,100% 0,100% 100%,0 100%,8px 50%);border-radius:0 6px 6px 0}
+.stg button:hover{background:var(--line);color:var(--ink)}
+.stg .dn{background:light-dark(#dfe1e5,#2c2f35);color:var(--ink2)}
+.stg .cu{background:var(--or);color:#fff}
+.stg.lost button{background:var(--soft);color:var(--mute)}
+.stgl{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;color:var(--mute);margin-top:8px}
+.stgl b{color:var(--ink);font-weight:600}
+.dtop{display:flex;gap:8px;align-items:center}
+/* Fiche : prochaine action */
+.na{border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:grid;gap:4px}
+.na.late{border-left:3px solid var(--hot)}
+.na.new{border-left:3px solid var(--or)}
+.na .k{font-size:11.5px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;display:flex;justify-content:space-between;align-items:center}
+.na b,.na.late b{font-size:15px;font-weight:600;color:var(--ink)}
+.na .s{font-size:13px;color:var(--mute)}.na.late .s{color:var(--hot);font-weight:500}
+.na .bt{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.dots{display:flex;gap:4px}.dots i{width:18px;height:4px;border-radius:2px;background:var(--line)}.dots i.on{background:var(--ink2)}
+.lostbox{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
 .av{width:30px;height:30px;border-radius:50%;background:var(--soft);border:1px solid var(--line);display:grid;place-items:center;font-size:12px;font-weight:600;color:var(--ink2);flex:none;text-transform:uppercase}
 .av.lg{width:46px;height:46px;font-size:16px}
 .av.new{background:var(--orsoft);border-color:transparent;color:var(--or)}
 .main{min-width:0;display:flex;flex-direction:column}
-.asbar{background:var(--ink);color:var(--panel);font-size:13px;text-align:center;padding:7px 12px;position:sticky;top:0;z-index:3}
 .mtop{display:none}
 .app.pa{grid-template-columns:minmax(0,1fr)}
 .app.pa .side,.app.pa .tabbar{display:none!important}
@@ -194,7 +216,7 @@ label.f{display:grid;gap:5px;font-size:12.5px;color:var(--mute);font-weight:500}
 
 /* Fiche */
 .scrim{position:fixed;inset:0;background:#0006;opacity:0;pointer-events:none;transition:opacity .15s;z-index:8}
-.drw{position:fixed;top:0;right:0;bottom:0;width:min(580px,100%);background:var(--panel);border-left:1px solid var(--line);overflow-y:auto;transform:translateX(100%);transition:transform .2s ease;z-index:9;box-shadow:var(--sh2)}
+.drw{position:fixed;top:0;right:0;bottom:0;width:min(660px,100%);background:var(--panel);border-left:1px solid var(--line);overflow-y:auto;transform:translateX(100%);transition:transform .2s ease;z-index:9;box-shadow:var(--sh2)}
 .open .scrim{opacity:1;pointer-events:auto}.open .drw{transform:none}
 @media(prefers-reduced-motion:reduce){.drw,.scrim{transition:none}}
 .dh{padding:18px 22px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--panel);z-index:1}
@@ -249,7 +271,8 @@ dialog h2{font-size:17px;margin-bottom:14px}
   .mtop{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--panel);position:sticky;top:0;z-index:4}
   .mtop .r{margin-left:auto;display:flex;gap:6px;align-items:center}
   .mtop select{max-width:150px;min-height:32px;font-size:13px}
-  .asbar{position:static}
+  .stg button:not(.cu){font-size:0;padding:0}
+  .stg button{height:10px}.stg button.cu{flex:2.5;font-size:0}
   .tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;background:var(--panel);border-top:1px solid var(--line);z-index:5;padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
   .tabbar a{flex:1;display:grid;justify-items:center;gap:2px;padding:6px 2px;font-size:11px;color:var(--mute);text-decoration:none;position:relative}
   .tabbar a.on{color:var(--ink)}
@@ -333,15 +356,14 @@ dialog h2{font-size:17px;margin-bottom:14px}
       <a class="nv ow" href="#partenaire-1" data-v="pa"><svg class="ic"><use href="#i-hand"/></svg>Partenaire 1<span class="ct" id="c-pa"></span></a>
     </nav>
     <div class="me">
-      <div class="u"><span class="av" id="me-av"></span><span id="who"></span></div>
-      <select id="view" class="hid" aria-label="Voir comme"><option value="owner">Ma vue</option><option value="setter">Voir comme Thomas</option></select>
+      <div class="u"><span id="who"></span></div>
+      <div class="seg sw hid" id="view" role="group" aria-label="Je suis"><button type="button" data-as="owner">Florian</button><button type="button" data-as="setter">Thomas</button></div>
       <button class="b ghost sm" id="logout" type="button" style="justify-content:flex-start"><svg class="ic"><use href="#i-out"/></svg>Déconnexion</button>
     </div>
   </aside>
 
   <div class="main">
-    <div class="mtop"><div class="logo"><i>G</i>GetUnban <b>Suivi</b></div><div class="r"><select id="view2" class="hid" aria-label="Voir comme"><option value="owner">Ma vue</option><option value="setter">Voir comme Thomas</option></select><button class="b ghost icon" id="logout2" type="button" aria-label="Déconnexion"><svg class="ic"><use href="#i-out"/></svg></button></div></div>
-    <div class="asbar hid" id="asbar">Tu vois l'outil comme Thomas. Tes actions sont enregistrées à ton nom.</div>
+    <div class="mtop"><div class="logo"><i>G</i>GetUnban <b>Suivi</b></div><div class="r"><div class="seg sw hid" id="view2" role="group" aria-label="Je suis"><button type="button" data-as="owner">Florian</button><button type="button" data-as="setter">Thomas</button></div><button class="b ghost icon" id="logout2" type="button" aria-label="Déconnexion"><svg class="ic"><use href="#i-out"/></svg></button></div></div>
 
     <main class="page" id="v-jour">
       <div class="ph"><h1>Aujourd'hui</h1><span class="sub" id="j-sub"></span></div>
@@ -525,7 +547,7 @@ const leads=()=>{opts();const b=base().filter(l=>match(l,F.q));
 
 const pipe=()=>{const b=base();const cols=ET.filter(e=>e[0]!=="perdu");
   $("board").innerHTML=cols.map(([k,n])=>{const ls=b.filter(l=>l.etape===k).sort((a,c)=>c.at-a.at),sum=ls.reduce((a,l)=>a+(+l.prix||0),0);
-    return`<div class="colk" data-col="${k}"><h3>${pill(k).replace(esc(n),"")}${esc(n)}<span class="n">${ls.length}${sum?" · "+eur(sum):""}</span></h3>${ls.map(l=>{const x=nxt(l);return`<div class="kc" draggable="true" data-open="${esc(l.id)}" data-id="${esc(l.id)}"><div class="nm">${esc(l.prenom||"Sans prénom")}<small>${esc(l.ref)}</small></div><div class="mt"><span class="chip">${esc(l.plat||"?")}</span>${l.temp?`<span>${esc(lab(TP,l.temp))}</span>`:""}${l.prix?`<span>${eur(l.prix)}</span>`:""}</div><div class="nx"><span class="${x.late?"late":""}">${esc(x.t)}</span></div></div>`}).join("")}</div>`}).join("");
+    return`<div class="colk" data-col="${k}"><h3>${pill(k).replace(esc(n),"")}${esc(n)}<span class="n">${ls.length}${sum?" · "+eur(sum):""}</span></h3>${ls.map(l=>{const x=nxt(l);return`<div class="kc" draggable="true" data-open="${esc(l.id)}" data-id="${esc(l.id)}"><div class="nm">${esc(l.prenom||"Sans prénom")}</div><div class="mt"><span class="chip">${esc(l.plat||"?")}</span>${l.prix?`<span>${eur(l.prix)}</span>`:""}</div><div class="nx"><span class="${x.late?"late":""}">${esc(x.t)}</span></div></div>`}).join("")}</div>`}).join("");
   const lp=b.filter(l=>l.etape==="perdu").length;$("lostn").innerHTML=lp?`${lp} lead${lp>1?"s":""} perdu${lp>1?"s":""} · <a href="#leads" data-e2="perdu">voir la liste</a>`:""};
 
 const chiffres=()=>{const won=l=>["cours","gagne"].includes(l.etape);const P=+$("per").value,DP=D.filter(l=>!P||l.cree>=day(-(P-1)));
@@ -555,27 +577,46 @@ const partner=async()=>{const pa=isPartner();
 const FORM=[["anciennete","Sanction depuis"],["appel","Appel fait"],["usage","Usage"],["budget","Budget"],["utm_campaign","Campagne"],["canal_premier","Première source"]];
 const actLabel=a=>ACT[a]||(a.startsWith("étape : ")?"Étape : "+lab(ET,a.slice(8)):a.replace(/^./,m=>m.toUpperCase()));
 const histHtml=l=>{const h=HIST[l.id];if(!h)return'<p class="small" style="margin:0">Chargement…</p>';
-  const items=h.map(a=>`<li><span></span><span>${esc(actLabel(a.action))}${a.actor&&NAMES[a.actor]?` <em>· ${esc(NAMES[a.actor])}${a.as_setter?" pour Thomas":""}</em>`:a.as_setter?" <em>· pour Thomas</em>":""}</span><time>${esc(hm(Date.parse(a.at)))}</time></li>`);
+  const who=a=>a.as_setter?"Thomas":NAMES[a.actor]||"";
+  const items=h.map(a=>`<li><span></span><span>${esc(actLabel(a.action))}${who(a)?` <em>· ${esc(who(a))}</em>`:""}</span><time>${esc(hm(Date.parse(a.at)))}</time></li>`);
   items.push(`<li><span></span><span>Lead reçu <em>· via ${esc(SRC(l.canal))}</em></span><time>${esc(hm(l.at))}</time></li>`);
   return`<ul class="tl">${items.join("")}</ul>`};
 const history_=async l=>{const{data,error}=await sb.from("activity").select("action,at,actor,as_setter").eq("lead_id",l.id).order("at",{ascending:false}).limit(60);HIST[l.id]=error?[]:data||[];if(cur===l.id){const s=$("hist");if(s)s.innerHTML=histHtml(l)}};
+const STG=[["nouveau","Nouveau"],["contacte","Contacté"],["discussion","Discussion"],["partenaire","Partenaire"],["offre","Offre"],["cours","En cours"],["gagne","Récupéré"]];
+const card=l=>{const B=(r,t,c)=>`<button class="b ${c||""}" type="button" data-r="${r}">${esc(t)}</button>`;
+  let k="Prochaine action",t="",s="",b="",cls="",dots="";
+  const due=l.rd?(l.rd<today?"En retard, prévue le "+fr(l.rd):l.rd===today?"Prévue aujourd'hui":l.rd===tomorrow?"Prévue demain":"Prévue le "+fr(l.rd)):"";
+  if(l.etape==="nouveau"){t="Envoyer le premier message";s="Reçu "+ago(l.at);cls=(Date.now()-l.at)/6e4>=5?"late":"new";b=B("premier","Premier message envoyé","go")}
+  else if(REL.includes(l.etape)){const n=Math.min(l.rn+1,GAP.length);
+    dots=`<span class="dots" title="Relance ${n} sur ${GAP.length}">${GAP.map((_,i)=>`<i class="${i<l.rn?"on":""}"></i>`).join("")}</span>`;
+    if(l.etape==="offre"){t=`Relancer sur l'offre (${n} sur ${GAP.length})`;b=B("accepte",before(l)?`Il accepte, ${eur(Math.max(0,before(l)-(+l.recu||0)))} reçus`:"Il accepte","go")+B("relance","Relance faite")+B("repondu","Il a répondu")}
+    else{t=`Relance ${n} sur ${GAP.length}`;b=B("relance","Relance faite","go")+B("repondu","Il a répondu")+(l.sent_at?"":B("todossier","Envoyer au partenaire"))}
+    s=due;if(l.rd&&l.rd<today)cls="late"}
+  else if(l.etape==="partenaire"){
+    if(!l.sent_at){t="Envoyer le dossier au partenaire";s="Remplis le compte et le résumé, puis envoie.";b=B("todossier","Aller au dossier","go")}
+    else if(l.hs==="ok"){t="Récupérable : envoyer l'offre";s=l.hc?"« "+l.hc+" »":"";b=B("offre","Offre envoyée","go")}
+    else if(l.hs==="ko"){t="Non récupérable : prévenir le client";s=l.hc?"« "+l.hc+" »":"";b=B("ko","Client prévenu","go")}
+    else{t="En attente du partenaire";s="Envoyé le "+fr(l.sent_at)+" · "+lab(HS,l.hs)}}
+  else if(l.etape==="cours"){t="Récupération en cours";s=l.prix?(reste(l)?"Reste "+eur(reste(l))+" à encaisser":"Tout est payé"):"";b=B("recupere","Compte récupéré","go")}
+  else if(l.etape==="gagne"){k="Terminé";t=reste(l)?"Solde à encaisser : "+eur(reste(l)):"Compte récupéré, tout est payé";b=reste(l)?B("solde",`Solde reçu, ${eur(reste(l))}`,"go"):""}
+  else if(l.etape==="perdu"){k="Lead perdu";t="Pourquoi on l'a perdu ?";b=`<div class="lostbox"><select id="f-pe" aria-label="Raison"><option value="">À préciser</option>${PERTE.map(([kk,n])=>`<option value="${kk}"${kk===l.perte?" selected":""}>${n}</option>`).join("")}</select>${B("rouvrir","Rouvrir le lead")}</div>`}
+  return`<div class="na ${cls}"><div class="k"><span>${k}</span>${dots}</div><b>${esc(t)}</b>${s?`<span class="s">${esc(s)}</span>`:""}${b?`<div class="bt">${b}</div>`:""}</div>`};
 const drawer=()=>{const l=D.find(x=>x.id===cur);if(!l)return;const x=nxt(l),a=acts(l),money=["offre","cours","gagne"].includes(l.etape)||l.prix,cp=caps(l),fm=l.form||{};
   const d=digits(l.tel),em=l.email||fm.email||"";
   const keepScroll=$("drw").scrollTop;
-  $("drw").innerHTML=`<div class="dh"><div class="t"><div><h2>${esc(l.prenom||"Sans prénom")}</h2><div class="tags"><span class="small">${esc(l.ref)}</span><span class="chip">${esc(l.plat||"?")}</span>${pill(l.etape)}${l.temp?`<span class="small">${esc(lab(TP,l.temp))}</span>`:""}</div></div><button class="b ghost icon" id="close" type="button" aria-label="Fermer">${I("x")}</button></div>
-<div class="contact">${d?`<a class="b sm" href="https://wa.me/${d}" target="_blank" rel="noopener">${I("wa")}WhatsApp</a><a class="b sm" href="tel:+${d}">${I("phone")}Appeler</a>`:""}${l.tel?`<button class="b sm" type="button" data-copy="${esc(l.tel)}">${I("copy")}${esc(l.tel)}</button>`:""}${em?`<a class="b sm" href="mailto:${esc(em)}">${I("mail")}E-mail</a>`:""}</div>
-<div class="nbox ${x.late?"h":x.new?"o":""}"><b>${esc(x.t)}</b>${x.s?` <span class="small">· ${esc(x.s)}</span>`:""}</div>
-${a?`<div class="dacts">${a}</div>`:""}</div>
+  const lost=l.etape==="perdu",ix=STG.findIndex(s=>s[0]===l.etape),closed=lost||l.etape==="gagne";
+  $("drw").innerHTML=`<div class="dh"><div class="t"><div><h2>${esc(l.prenom||"Sans prénom")}</h2><div class="tags"><span class="small">${esc([l.plat,l.prob].filter(Boolean).join(" · "))}</span></div></div><div class="dtop">${closed?"":`<button class="b sm" type="button" data-r="perdu">Perdu</button>`}<button class="b ghost icon" id="close" type="button" aria-label="Fermer">${I("x")}</button></div></div>
+<div class="stg${lost?" lost":""}">${STG.map(([k,n],i)=>`<button type="button" data-st="${k}" title="${esc(lab(ET,k))}" class="${!lost&&i<ix?"dn":!lost&&i===ix?"cu":""}">${n}</button>`).join("")}</div>
+<div class="stgl"><span>Étape : <b>${esc(lab(ET,l.etape))}</b>${lost&&l.perte?" · "+esc(lab(PERTE,l.perte)):""}</span><span>${esc(l.ref)}</span></div>
+<div class="contact">${d?`<a class="b sm" href="https://wa.me/${d}" target="_blank" rel="noopener">${I("wa")}WhatsApp</a><a class="b sm" href="tel:+${d}">${I("phone")}Appeler</a>`:""}${l.tel?`<button class="b sm" type="button" data-copy="${esc(l.tel)}">${I("copy")}${esc(l.tel)}</button>`:""}${em?`<a class="b sm" href="mailto:${esc(em)}">${I("mail")}E-mail</a>`:""}</div></div>
+<div class="sec">${card(l)}</div>
+<div class="sec"><h3>Notes</h3><textarea id="f-nt" placeholder="Ce qu'il faut retenir de l'échange" aria-label="Notes">${esc(l.notes)}</textarea></div>
 <div class="sec"><h3>Le cas</h3><dl class="kv" style="margin:0"><dt>Problème</dt><dd>${esc(l.prob)}</dd>${FORM.filter(([k])=>fm[k]).map(([k,n])=>`<dt>${n}</dt><dd>${esc(k==="canal_premier"?SRC(fm[k]):fm[k])}</dd>`).join("")}<dt>Source</dt><dd>${esc(SRC(l.canal))}</dd><dt>E-mail</dt><dd>${esc(em)||"—"}</dd><dt>Reçu</dt><dd>${esc(hm(l.at))}${ago(l.at).startsWith("le ")?"":" · "+esc(ago(l.at))}</dd></dl></div>
-<div class="sec"><h3>Suivi</h3><div class="grid2"><label class="f">Étape<select id="f-et">${ET.map(([k,n])=>`<option value="${k}"${k===l.etape?" selected":""}>${n}</option>`).join("")}</select></label>
-<div style="display:grid;gap:5px;font-size:12.5px;color:var(--mute);font-weight:500">Température<div class="seg" id="f-tp">${TP.map(([k,n])=>`<button type="button" data-v="${k}" class="${k===l.temp?"on":""}">${n}</button>`).join("")}</div></div>
-${l.etape==="perdu"?`<label class="f">Raison<select id="f-pe"><option value="">À préciser</option>${PERTE.map(([k,n])=>`<option value="${k}"${k===l.perte?" selected":""}>${n}</option>`).join("")}</select></label>`:""}</div>
-<label class="f" style="margin-top:14px">Notes<textarea id="f-nt" placeholder="Ce qu'il faut retenir de l'échange">${esc(l.notes)}</textarea></label></div>
 <div class="sec"><h3>Captures${cp.length?` · ${cp.length}`:""}</h3><label class="drop" id="drop"><b>+ Ajouter une capture</b><br>Glisse l'image, clique, ou colle-la avec Ctrl+V<input id="f-img" type="file" accept="image/*" multiple></label>
 ${cp.length?`<div class="shots">${cp.map(c=>`<figure class="shot"><button type="button" class="zb" data-zoom="${esc(c.path)}" aria-label="Agrandir"><img src="${esc(url(c.path))}" alt=""></button><button class="b link" type="button" data-del="${esc(c.id)}">Retirer</button></figure>`).join("")}</div>`:""}</div>
 ${money?`<div class="sec"><h3>Offre</h3><div class="grid2"><label class="f">Prix (€)<input id="f-px" type="number" min="0" step="10" value="${esc(l.prix||"")}" style="width:7.5em"></label><div style="display:grid;gap:5px;font-size:12.5px;color:var(--mute);font-weight:500">Paiement<div class="seg" id="f-pay">${PAY.map(([k,n])=>`<button type="button" data-v="${k}" class="${k===l.pay?"on":""}">${n}</button>`).join("")}</div></div><label class="f">Encaissé (€)<input id="f-rc" type="number" min="0" step="10" value="${esc(l.recu||"")}" style="width:7.5em"></label></div>${l.prix?`<p class="small" style="margin:10px 0 0">${l.recu?"Encaissé "+eur(l.recu):"Rien encaissé"}${reste(l)?", reste "+eur(reste(l)):", tout est payé"}.</p>`:""}</div>`:""}
-<div class="sec"><h3>Dossier partenaire</h3><div style="display:grid;gap:8px"><input id="f-cp" value="${esc(l.compte)}" placeholder="Compte : @identifiant ou nom de la page" aria-label="Compte"><textarea id="f-rs" placeholder="Résumé du cas : ce qui s'est passé, dates. Sans nom ni numéro." aria-label="Résumé">${esc(l.resume)}</textarea></div>
-<div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center">${l.sent_at?`<span class="small">Partenaire 1 · ${fr(l.sent_at)} · <b style="color:var(--ink)">${esc(lab(HS,l.hs))}</b>${l.hc?` · « ${esc(l.hc)} »`:""}</span>`:owner()?`<button class="b dark" id="send" type="button">Envoyer au Partenaire 1</button><span class="small">Il verra tout le dossier, sauf le téléphone et l'e-mail.</span>`:`<span class="small">Florian envoie le dossier.</span>`}</div></div>
+<div class="sec" id="sec-dos"><h3>Dossier partenaire</h3><div style="display:grid;gap:8px"><input id="f-cp" value="${esc(l.compte)}" placeholder="Compte : @identifiant ou nom de la page" aria-label="Compte"><textarea id="f-rs" placeholder="Résumé du cas : ce qui s'est passé, dates. Sans nom ni numéro." aria-label="Résumé">${esc(l.resume)}</textarea></div>
+<div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center">${l.sent_at?`<span class="small">Partenaire 1 · ${fr(l.sent_at)} · <b style="color:var(--ink)">${esc(lab(HS,l.hs))}</b>${l.hc?` · « ${esc(l.hc)} »`:""}</span>`:`<button class="b dark" id="send" type="button">Envoyer au Partenaire 1</button><span class="small">Il verra tout le dossier, sauf le téléphone et l'e-mail.</span>`}</div></div>
 <div class="sec" style="border-bottom:0"><h3>Historique</h3><div id="hist">${histHtml(l)}</div></div>`;
   $("drw").scrollTop=keepScroll;if(!HIST[l.id])history_(l)};
 
@@ -603,12 +644,13 @@ const setEtape=(l,v)=>{if(l.etape===v)return;const s=snap(l);
 $("drw").addEventListener("click",async e=>{const l=cl();if(!l)return;
   if(e.target.closest("#close"))return closeL();
   const cp=e.target.closest("[data-copy]");if(cp){try{await navigator.clipboard.writeText(cp.dataset.copy);toast("Numéro copié.")}catch(_){toast(cp.dataset.copy)}return}
-  const r=e.target.closest("[data-r]");if(r){if(r.dataset.r==="perdu")return askLost(l);act(l,r.dataset.r);return}
+  const toDos=()=>{const s=$("sec-dos");if(s){s.scrollIntoView({behavior:"smooth",block:"start"});setTimeout(()=>{const f=$("f-cp");if(f&&!f.value)f.focus({preventScroll:true});else if($("f-rs"))$("f-rs").focus({preventScroll:true})},350)}};
+  const st=e.target.closest("[data-st]");if(st){const v=st.dataset.st;if(v==="partenaire"&&!l.sent_at){toDos();return toast("Remplis le dossier puis clique sur « Envoyer au Partenaire 1 ».")}return setEtape(l,v)}
+  const r=e.target.closest("[data-r]");if(r){const v=r.dataset.r;if(v==="perdu")return askLost(l);if(v==="todossier")return toDos();if(v==="rouvrir")return setEtape(l,"discussion");if(v==="recupere")return setEtape(l,"gagne");act(l,v);return}
   const z=e.target.closest("[data-zoom]");if(z){$("zimg").src=url(z.dataset.zoom);$("zoom").showModal();return}
   const dl=e.target.closest("[data-del]");if(dl){const arr=caps(l),i=arr.findIndex(c=>c.id===dl.dataset.del);if(i<0)return;const c=arr.splice(i,1)[0];all();let undone=false;
     toast("Capture retirée.",()=>{undone=true;arr.splice(i,0,c);all()});
     setTimeout(async()=>{if(undone)return;const{error}=await sb.from("captures").delete().eq("id",c.id);if(error)return fail(error);await sb.storage.from("captures").remove([c.path]);log(l,"capture retirée")},7200);return}
-  const tp=e.target.closest("#f-tp button");if(tp){put(l,{temp:tp.dataset.v});return}
   const py=e.target.closest("#f-pay button");if(py){put(l,{pay:py.dataset.v});return}
   if(e.target.id==="send"){const compte=$("f-cp").value.trim(),resume=$("f-rs").value.trim();if(!compte||!resume)return toast("Remplis le compte et le résumé.");
     if(await put(l,{compte,resume,partner:"p1",sent_at:new Date().toISOString(),hs:"analyse",etape:"partenaire",rd:""},"dossier envoyé"))toast("Dossier envoyé au Partenaire 1.")}});
@@ -655,8 +697,9 @@ $("q").addEventListener("input",e=>{F.q=e.target.value.trim();leads()});
 $("scrim").addEventListener("click",closeL);
 $("fs").addEventListener("change",e=>{F.s=e.target.value;all()});$("fp").addEventListener("change",e=>{F.p=e.target.value;all()});
 $("per").addEventListener("change",chiffres);
-const setView=v=>{VIEW=v;$("view").value=v;$("view2").value=v;try{localStorage.setItem("gu_view",VIEW)}catch(_){}route()};
-$("view").addEventListener("change",e=>setView(e.target.value));$("view2").addEventListener("change",e=>setView(e.target.value));
+const showView=()=>{document.querySelectorAll("[data-as]").forEach(b=>b.classList.toggle("on",b.dataset.as===VIEW));if(ME)$("who").textContent=role()==="owner"?(VIEW==="setter"?"Thomas · setting":ME.label+" · direction"):ME.label};
+const setView=v=>{VIEW=v;try{localStorage.setItem("gu_view",VIEW)}catch(_){}showView();route()};
+document.querySelectorAll("[data-as]").forEach(b=>b.addEventListener("click",()=>setView(b.dataset.as)));
 const out=async()=>{await sb.auth.signOut();location.hash="";location.reload()};
 $("logout").addEventListener("click",out);$("logout2").addEventListener("click",out);
 
@@ -681,7 +724,6 @@ const route=()=>{let h=location.hash||"#aujourdhui";const ow=owner(),pa=isPartne
   document.querySelectorAll(".ow").forEach(a=>a.classList.toggle("hid",!ow));
   $("v-app").classList.toggle("pa",pa);
   $("pah").textContent=pa?"Espace "+ME.label:"Partenaire 1";
-  $("asbar").classList.toggle("hid",!(role()==="owner"&&VIEW==="setter"));
   closeL();all();window.scrollTo(0,0)};
 window.addEventListener("hashchange",route);
 
@@ -695,9 +737,10 @@ const start=async()=>{if(started)return;started=true;
   const{data:{user}}=await sb.auth.getUser();
   const{data:p,error}=await sb.from("profiles").select("role,label,partner_code").eq("id",user.id).single();
   if(error||!p){showAuth("login");$("a-err").textContent="Ce compte n'a pas encore d'accès. Demande à Florian.";started=false;await sb.auth.signOut();return}
-  ME=p;$("who").textContent=p.label;$("me-av").textContent=ini(p.label);NAMES[user.id]=p.label;
+  ME=p;$("who").textContent=p.label;NAMES[user.id]=p.label;
   if(p.role!=="partner"){const{data:ps}=await sb.from("profiles").select("id,label");(ps||[]).forEach(x=>NAMES[x.id]=x.label)}
-  if(p.role==="owner"){$("view").classList.remove("hid");$("view2").classList.remove("hid");try{VIEW=localStorage.getItem("gu_view")==="setter"?"setter":"owner"}catch(_){}$("view").value=VIEW;$("view2").value=VIEW}
+  if(p.role==="owner"){$("view").classList.remove("hid");$("view2").classList.remove("hid");try{VIEW=localStorage.getItem("gu_view")==="setter"?"setter":"owner"}catch(_){}}
+  showView();
   $("v-auth").classList.add("hid");$("v-app").classList.remove("hid");
   await refresh();route();
   if(!isPartner()){let t;chan=sb.channel("leads").on("postgres_changes",{event:"*",schema:"public",table:"leads"},()=>{clearTimeout(t);t=setTimeout(()=>{if(!cur)refresh()},800)}).subscribe()}
