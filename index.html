@@ -447,13 +447,13 @@ dialog h2{font-size:17px;margin-bottom:14px}
     </main>
 
     <main class="page hid" id="v-src">
-      <div class="ph"><h1>Sources des leads</h1><span class="sub">D'où viennent les leads, et combien deviennent clients.</span><div class="r"><select id="sper" aria-label="Période"><option value="1">Aujourd'hui</option><option value="7">7 derniers jours</option><option value="30" selected>30 derniers jours</option><option value="0">Depuis le début</option></select></div></div>
+      <div class="ph"><h1 id="s-h1">Sources des leads</h1><span class="sub" id="s-sub">D'où viennent les leads, et combien deviennent clients.</span><div class="r"><select id="sper" aria-label="Période"><option value="1">Aujourd'hui</option><option value="7">7 derniers jours</option><option value="30" selected>30 derniers jours</option><option value="0">Depuis le début</option></select></div></div>
       <div class="kpis" id="s-k"></div>
-      <div class="cgrid">
+      <div class="cgrid" id="s-grid">
         <div class="card"><h3>Par source</h3><div style="overflow-x:auto"><table class="tbl ct2 st"><thead><tr><th>Source</th><th class="n">Leads</th><th class="n">Clients</th><th class="n">Conversion</th></tr></thead><tbody id="s-src"></tbody></table></div></div>
         <div class="card"><h3>Par campagne</h3><div style="overflow-x:auto"><table class="tbl ct2 st"><thead><tr><th>Campagne</th><th class="n">Leads</th><th class="n">Clients</th><th class="n">Conversion</th></tr></thead><tbody id="s-cmp"></tbody></table></div></div>
       </div>
-      <div class="cgrid" style="margin-top:16px;grid-template-columns:1fr"><div class="card"><h3>Tous les leads</h3><div style="overflow-x:auto"><table class="tbl ct2 st sl"><thead><tr><th>Reçu</th><th>Prénom</th><th>Source</th><th>Campagne</th><th>Plateforme</th><th>Étape</th></tr></thead><tbody id="s-list"></tbody></table></div></div></div>
+      <div class="cgrid" style="margin-top:16px;grid-template-columns:1fr"><div class="card"><h3 id="s-lh">Tous les leads</h3><div style="overflow-x:auto"><table class="tbl ct2 st sl"><thead id="s-head"></thead><tbody id="s-list"></tbody></table></div></div></div>
     </main>
   </div>
 
@@ -525,6 +525,9 @@ const owner=()=>role()==="owner"&&VIEW==="owner"&&!PREV;
 let PREV=null;
 const isPartner=()=>role()==="partner"||/^p\d+$/.test(PREV||"");
 const isMedia=()=>role()==="media"||PREV==="media";
+const isApp=()=>/^a:/.test(PREV||"");
+const APPS=[["ambre","Ambre"],["florentin","Florentin"]];
+const alab=k=>(APPS.find(a=>a[0]===k)||[k,k.replace(/^./,m=>m.toUpperCase())])[1];
 
 const toast=(t,u)=>{const e=$("toast");e.textContent=t;UNDO=u||null;if(u){const b=document.createElement("button");b.type="button";b.className="undo";b.textContent="Annuler";b.onclick=()=>{const f=UNDO;UNDO=null;e.classList.remove("on");if(f)f()};e.append(b)}e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>{e.classList.remove("on");UNDO=null},u?7000:2600)};
 const fail=e=>{console.error(e);toast("Erreur : "+(e&&e.message?e.message:"enregistrement impossible")+". Réessaie.")};
@@ -715,19 +718,24 @@ ${money?`<div class="sec"><h3>Offre</h3><div class="grid2"><label class="f">Prix
 <div class="sec" style="border-bottom:0"><h3>Historique</h3><div id="hist">${histHtml(l)}</div></div>`;
   $("drw").scrollTop=keepScroll;if(!HIST[l.id])history_(l)};
 
-const sources=()=>{const won=l=>["cours","gagne"].includes(l.etape);const P=+$("sper").value,DP=D.filter(l=>!P||l.cree>=day(-(P-1)));
+const sources=()=>{const won=l=>["cours","gagne"].includes(l.etape);const P=+$("sper").value,ap=isApp()?PREV.slice(2):null;
+  const DP=D.filter(l=>(!P||l.cree>=day(-(P-1)))&&(!ap||l.canal==="partenaire:"+ap));
+  $("s-h1").textContent=ap?"Espace "+alab(ap):"Sources des leads";$("s-sub").textContent=ap?"Les prospects que vous nous avez envoyés, et où ils en sont.":"D'où viennent les leads, et combien deviennent clients.";
+  $("s-grid").classList.toggle("hid",!!ap);$("s-lh").textContent=ap?"Vos prospects":"Tous les leads";
+  $("s-head").innerHTML="<tr>"+(ap?["Reçu","Prénom","Plateforme","Étape"]:["Reçu","Prénom","Source","Campagne","Plateforme","Étape"]).map(t=>"<th>"+t+"</th>").join("")+"</tr>";
   const pct=(a,b)=>(b?Math.round(a/b*100):0)+" %";
   const grp=f=>{const m={};DP.forEach(l=>{const k=f(l);if(!k)return;(m[k]=m[k]||{n:0,w:0}).n++;if(won(l))m[k].w++});return Object.entries(m).sort((a,b)=>b[1].n-a[1].n||a[0].localeCompare(b[0]))};
   const bySrc=grp(l=>SRC(l.canal)),w=DP.filter(won).length;
   const k=(v,lb,c)=>`<div class="kpi"><span>${lb}</span><b class="${c||""}">${v}</b></div>`;
-  $("s-k").innerHTML=k(DP.length,"Leads")+k(w,"Clients")+k(pct(w,DP.length),"Conversion")+k(bySrc.length?esc(bySrc[0][0]):"—","Source n°1","orc");
+  $("s-k").innerHTML=ap?k(DP.length,"Prospects envoyés")+k(DP.filter(l=>!won(l)&&l.etape!=="perdu").length,"En cours")+k(w,"Devenus clients")+k(pct(w,DP.length),"Conversion","orc"):k(DP.length,"Leads")+k(w,"Clients")+k(pct(w,DP.length),"Conversion")+k(bySrc.length?esc(bySrc[0][0]):"—","Source n°1","orc");
+  if(ap){$("s-list").innerHTML=DP.length?DP.map(l=>`<tr><td class="dt">${esc(hm(l.at))}</td><td><b>${esc(l.prenom||"Sans prénom")}</b></td><td>${esc(l.plat||"—")}</td><td>${pill(l.etape)}</td></tr>`).join(""):`<tr><td colspan="4" class="mu">Aucun prospect sur la période.</td></tr>`;return}
   const rows=(arr,empty)=>arr.length?arr.map(([s,x])=>`<tr><td>${esc(s)}</td><td class="n">${x.n}</td><td class="n">${x.w}</td><td class="n">${pct(x.w,x.n)}</td></tr>`).join(""):`<tr><td colspan="4" class="mu">${empty}</td></tr>`;
   $("s-src").innerHTML=rows(bySrc,"Aucun lead sur la période.");
   $("s-cmp").innerHTML=rows(grp(l=>l.utm_campaign),"Aucune campagne renseignée sur la période.");
   $("s-list").innerHTML=DP.length?DP.map(l=>{const s=SRC(l.canal),f=l.canal_premier?SRC(l.canal_premier):"";return`<tr><td class="dt">${esc(hm(l.at))}</td><td><b>${esc(l.prenom||"Sans prénom")}</b></td><td>${esc(s)}${f&&f!==s?`<div class="mu">1re visite : ${esc(f)}</div>`:""}</td><td>${esc(l.utm_campaign||"—")}</td><td>${esc(l.plat||"—")}</td><td>${pill(l.etape)}</td></tr>`}).join(""):`<tr><td colspan="6" class="mu">Aucun lead sur la période.</td></tr>`};
 $("sper").addEventListener("change",sources);
 const VIEWS={jour,leads,pipe,chif:chiffres,pa:partner};
-const all=()=>{if(isMedia())return sources();if(isPartner())return partner();jour();if(V!=="jour"&&VIEWS[V])VIEWS[V]();if(cur)drawer()};
+const all=()=>{if(isMedia()||isApp())return sources();if(isPartner())return partner();jour();if(V!=="jour"&&VIEWS[V])VIEWS[V]();if(cur)drawer()};
 const refresh=async()=>{await load();if(!isPartner())await signAll(Object.values(CAPS).flat().map(c=>c.path));all()};
 const openL=id=>{cur=id;$("drw").scrollTop=0;drawer();document.body.classList.add("open");$("close").focus()};
 const closeL=()=>{cur=null;document.body.classList.remove("open")};
@@ -831,8 +839,8 @@ $("per").addEventListener("change",chiffres);
 const showView=()=>{document.querySelectorAll("[data-as]").forEach(b=>b.classList.toggle("on",b.dataset.as===VIEW));if(ME)$("who").textContent=role()==="owner"?(VIEW==="setter"?"Thomas · setting":ME.label+" · direction"):ME.label};
 const setView=v=>{VIEW=v;try{localStorage.setItem("gu_view",VIEW)}catch(_){}showView();route()};
 document.querySelectorAll("[data-as]").forEach(b=>b.addEventListener("click",()=>setView(b.dataset.as)));
-const ASO=[["","Voir comme…"],...PARTS,["media","Media buyer"]];
-["asv","asv2"].forEach(id=>{$(id).innerHTML=ASO.map(([k,n],i)=>`<option value="${k}">${id==="asv2"&&!i?"Vue":n}</option>`).join("");$(id).addEventListener("change",e=>setPrev(e.target.value))});
+const og=(l,a)=>`<optgroup label="${l}">`+a.map(([k,n])=>`<option value="${k}">${esc(n)}</option>`).join("")+"</optgroup>";
+["asv","asv2"].forEach(id=>{$(id).innerHTML=`<option value="">${id==="asv2"?"Vue":"Voir comme…"}</option>`+og("Partenaires unban",PARTS)+og("Apporteurs de prospects",APPS.map(([k,n])=>["a:"+k,n]))+og("Équipe",[["media","Media buyer"]]);$(id).addEventListener("change",e=>setPrev(e.target.value))});
 const setPrev=async v=>{PREV=v||null;$("asv").value="";$("asv2").value="";closeL();D=[];PC=[];await refresh();route()};
 $("prevx").addEventListener("click",()=>setPrev(null));
 const out=async()=>{await sb.auth.signOut();location.hash="";location.reload()};
@@ -849,7 +857,7 @@ $("board").addEventListener("drop",e=>{const c=e.target.closest(".colk");if(!c||
 
 const route=()=>{let h=location.hash||"#aujourdhui";const ow=owner(),pa=isPartner();
   if(h.startsWith("#access_token")||h.startsWith("#error"))h="#aujourdhui";
-  const md=isMedia();
+  const md=isMedia()||isApp();
   if(md){if(h!=="#sources")history.replaceState(null,"","#sources");h="#sources"}
   else if(pa){if(h!=="#dossiers")history.replaceState(null,"","#dossiers");h="#dossiers"}
   else{const ok=ow?["#aujourdhui","#leads","#pipeline","#chiffres","#partenaires"]:["#aujourdhui","#leads","#pipeline"];
@@ -862,7 +870,7 @@ const route=()=>{let h=location.hash||"#aujourdhui";const ow=owner(),pa=isPartne
   document.querySelectorAll("[data-add]").forEach(b=>b.classList.toggle("hid",role()!=="owner"));
   $("v-app").classList.toggle("pa",pa||md);
   $("pah").textContent=pa?"Espace "+(PREV?plab(PREV):ME.label):"Partenaires";
-  $("prevbar").classList.toggle("hid",!PREV);$("prevl").textContent=PREV==="media"?"le media buyer":PREV?"le "+plab(PREV):"";$("ptabs").classList.toggle("hid",pa);
+  $("prevbar").classList.toggle("hid",!PREV);$("prevl").textContent=PREV==="media"?"le media buyer":isApp()?"l'apporteur "+alab(PREV.slice(2)):PREV?"le "+plab(PREV):"";$("ptabs").classList.toggle("hid",pa);
   closeL();all();window.scrollTo(0,0)};
 window.addEventListener("hashchange",route);
 
