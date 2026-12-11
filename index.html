@@ -525,7 +525,8 @@ const owner=()=>role()==="owner"&&VIEW==="owner"&&!PREV;
 let PREV=null;
 const isPartner=()=>role()==="partner"||/^p\d+$/.test(PREV||"");
 const isMedia=()=>role()==="media"||PREV==="media";
-const isApp=()=>/^a:/.test(PREV||"");
+const isApp=()=>role()==="apporteur"||/^a:/.test(PREV||"");
+const appCode=()=>/^a:/.test(PREV||"")?PREV.slice(2):role()==="apporteur"?ME.partner_code:null;
 const APPS=[["ambre","Ambre"],["florentin","Florentin"]];
 const alab=k=>(APPS.find(a=>a[0]===k)||[k,k.replace(/^./,m=>m.toUpperCase())])[1];
 
@@ -535,6 +536,7 @@ const fail=e=>{console.error(e);toast("Erreur : "+(e&&e.message?e.message:"enreg
 // --- Données ---------------------------------------------------------------
 const norm=r=>Object.assign(r,{cree:ymd(new Date(r.created_at)),at:Date.parse(r.created_at),rd:r.rd||"",prix:+r.prix||0,recu:+r.recu||0,temp:r.temp||"",pay:r.pay||"",perte:r.perte||""});
 const load=async()=>{
+  if(role()==="apporteur"){const{data,error}=await sb.rpc("apporteur_leads");if(error)return fail(error);D=(data||[]).map(r=>norm(Object.assign(r,{id:r.ref})));return}
   if(isMedia()){const{data,error}=await sb.rpc("media_leads");if(error)return fail(error);D=(data||[]).map(r=>norm(Object.assign(r,{id:r.ref})));return}
   if(isPartner()){const{data,error}=await(PREV?sb.rpc("partner_cases_as",{p_code:PREV}):sb.rpc("partner_cases"));if(error)return fail(error);PC=data||[];await signAll(PC.flatMap(c=>c.captures||[]));return}
   const[{data:ls,error:e1},{data:cs,error:e2}]=await Promise.all([sb.from("leads").select("*").order("created_at",{ascending:false}).limit(2000),sb.from("captures").select("*").order("created_at")]);
@@ -718,7 +720,7 @@ ${money?`<div class="sec"><h3>Offre</h3><div class="grid2"><label class="f">Prix
 <div class="sec" style="border-bottom:0"><h3>Historique</h3><div id="hist">${histHtml(l)}</div></div>`;
   $("drw").scrollTop=keepScroll;if(!HIST[l.id])history_(l)};
 
-const sources=()=>{const won=l=>["cours","gagne"].includes(l.etape);const P=+$("sper").value,ap=isApp()?PREV.slice(2):null;
+const sources=()=>{const won=l=>["cours","gagne"].includes(l.etape);const P=+$("sper").value,ap=isApp()?appCode():null;
   const DP=D.filter(l=>(!P||l.cree>=day(-(P-1)))&&(!ap||l.canal==="partenaire:"+ap));
   $("s-h1").textContent=ap?"Espace "+alab(ap):"Sources des leads";$("s-sub").textContent=ap?"Les prospects que vous nous avez envoyés, et où ils en sont.":"D'où viennent les leads, et combien deviennent clients.";
   $("s-grid").classList.toggle("hid",!!ap);$("s-lh").textContent=ap?"Vos prospects":"Tous les leads";
@@ -870,7 +872,7 @@ const route=()=>{let h=location.hash||"#aujourdhui";const ow=owner(),pa=isPartne
   document.querySelectorAll("[data-add]").forEach(b=>b.classList.toggle("hid",role()!=="owner"));
   $("v-app").classList.toggle("pa",pa||md);
   $("pah").textContent=pa?"Espace "+(PREV?plab(PREV):ME.label):"Partenaires";
-  $("prevbar").classList.toggle("hid",!PREV);$("prevl").textContent=PREV==="media"?"le media buyer":isApp()?"l'apporteur "+alab(PREV.slice(2)):PREV?"le "+plab(PREV):"";$("ptabs").classList.toggle("hid",pa);
+  $("prevbar").classList.toggle("hid",!PREV);$("prevl").textContent=PREV==="media"?"le media buyer":isApp()?"l'apporteur "+alab(appCode()):PREV?"le "+plab(PREV):"";$("ptabs").classList.toggle("hid",pa);
   closeL();all();window.scrollTo(0,0)};
 window.addEventListener("hashchange",route);
 
