@@ -517,6 +517,7 @@ const digits=t=>{let d=String(t||"").replace(/[^\d+]/g,"");if(d.startsWith("+"))
 const I=(n,c)=>`<svg class="ic${c?" "+c:""}"><use href="#i-${n}"/></svg>`;
 const PARTS=[["p1","Partenaire 1"],["p2","Partenaire 2"],["p3","Partenaire 3"]];
 let PSEL="p1",SH={};
+const hsx=l=>{const sh=SH[l.id]||[];if(!sh.length)return l.hs;if(l.hs==="ok"||sh.some(x=>x.hs==="ok"))return"ok";if(l.hs==="ko"&&sh.every(x=>x.hs==="ko"))return"ko";return l.hs==="ko"?"analyse":l.hs};
 const plab=k=>lab(PARTS,k)||"Partenaire";
 const lastP=()=>{try{return localStorage.getItem("gu_pt")||"p1"}catch(_){return"p1"}};
 const pill=e=>`<span class="pill st-${esc(e)}">${esc(lab(ET,e))}</span>`;
@@ -569,7 +570,7 @@ const nxt=l=>{
     if(l.rd===today)return{t:"À relancer aujourd'hui",s:n,jour:1,g:"rel"};
     if(l.rd===tomorrow)return{t:"À relancer demain",s:n};
     return{t:"À relancer le "+fr(l.rd),s:n}}
-  if(l.etape==="partenaire"){if(l.hs==="ok")return{t:"Récupérable : envoyer l'offre",jour:1,g:"other"};if(l.hs==="ko")return{t:"Non récupérable : prévenir le client",jour:1,g:"other"};return{t:l.sent_at?"En analyse chez le partenaire":"Dossier à envoyer",jour:!l.sent_at&&owner()?1:0,g:"other"}}
+  if(l.etape==="partenaire"){if(hsx(l)==="ok")return{t:"Récupérable : envoyer l'offre",jour:1,g:"other"};if(hsx(l)==="ko")return{t:"Non récupérable : prévenir le client",jour:1,g:"other"};return{t:l.sent_at?"En analyse chez le partenaire":"Dossier à envoyer",jour:!l.sent_at&&owner()?1:0,g:"other"}}
   if(l.etape==="gagne"&&reste(l))return{t:"Solde à encaisser : "+eur(reste(l)),jour:1,g:"other"};
   if(l.etape==="perdu")return{t:"Perdu",s:l.perte?lab(PERTE,l.perte):""};
   if(l.etape==="gagne")return{t:"Terminé"};
@@ -579,8 +580,8 @@ const acts=l=>{const B=(r,t,c)=>`<button class="b ${c||""}" type="button" data-r
   if(l.etape==="nouveau")return B("premier","Premier message envoyé","go");
   if(REL.includes(l.etape)){if(l.etape==="offre")return B("accepte",before(l)?`Il accepte, ${eur(Math.max(0,before(l)-(+l.recu||0)))} reçus`:"Il accepte","go")+B("relance","Relance faite")+B("repondu","Il a répondu")+B("perdu","Perdu","ghost");
     return B("relance","Relance faite","go")+B("repondu","Il a répondu")+B("perdu","Perdu","ghost")}
-  if(l.etape==="partenaire"&&l.hs==="ok")return B("offre","Offre envoyée","go")+B("perdu","Perdu","ghost");
-  if(l.etape==="partenaire"&&l.hs==="ko")return B("ko","Client prévenu","go");
+  if(l.etape==="partenaire"&&hsx(l)==="ok")return B("offre","Offre envoyée","go")+B("perdu","Perdu","ghost");
+  if(l.etape==="partenaire"&&hsx(l)==="ko")return B("ko","Client prévenu","go");
   if(l.etape==="gagne"&&reste(l))return B("solde",`Solde reçu, ${eur(reste(l))}`,"go");
   return""};
 const quick=l=>{const m=acts(l).match(/data-r="(\w+)">([^<]+)</);return m&&m[1]!=="perdu"&&m[1]!=="accepte"?{r:m[1],t:m[2]}:null};
@@ -591,7 +592,7 @@ const waBtn=l=>{const d=digits(l.tel);return d?`<a class="b icon sm" href="https
 // Urgence : late (rouge), now (orange), soon (gris), wait, none
 const urg=l=>{if(l.etape==="nouveau")return"now";
   if(REL.includes(l.etape)&&l.rd)return l.rd<today?"late":l.rd===today?"now":"soon";
-  if(l.etape==="partenaire")return l.sent_at&&!["ok","ko"].includes(l.hs)?"wait":"now";
+  if(l.etape==="partenaire")return l.sent_at&&!["ok","ko"].includes(hsx(l))?"wait":"now";
   if(l.etape==="gagne"&&reste(l))return"now";
   if(l.etape==="cours")return"wait";return"none"};
 const nxCell=(l,x)=>{const u=urg(l),T=(t,d)=>`<span class="tag t-${u}">${esc(t)}</span>${d?`<span class="mu">${esc(d)}</span>`:""}`;
@@ -601,7 +602,7 @@ const nxCell=(l,x)=>{const u=urg(l),T=(t,d)=>`<span class="tag t-${u}">${esc(t)}
     if(u==="late")return T("Relance en retard","prévue le "+fr(l.rd)+" · "+rn);
     if(u==="now")return T(w+" aujourd'hui",rn);
     return T(l.rd===tomorrow?w+" demain":w+" le "+fr(l.rd),rn)}
-  if(l.etape==="partenaire"){if(!l.sent_at)return T("Envoyer au partenaire");if(l.hs==="ok")return T("Envoyer l'offre","récupérable");if(l.hs==="ko")return T("Prévenir le client","non récupérable");return T("Attente partenaire","envoyé le "+fr(l.sent_at))}
+  if(l.etape==="partenaire"){if(!l.sent_at)return T("Envoyer au partenaire");if(hsx(l)==="ok")return T("Envoyer l'offre","récupérable");if(hsx(l)==="ko")return T("Prévenir le client","non récupérable");return T("Attente partenaire","envoyé le "+fr(l.sent_at))}
   if(l.etape==="cours")return T("Récupération en cours");
   if(l.etape==="gagne"&&reste(l))return T("Solde à encaisser",eur(reste(l)));
   if(l.etape==="perdu")return`<span class="mu">${esc(l.perte?lab(PERTE,l.perte):"Perdu")}</span>`;
@@ -697,10 +698,10 @@ const card=l=>{const B=(r,t,c)=>`<button class="b ${c||""}" type="button" data-r
     s=due;if(l.rd&&l.rd<today)cls="late"}
   else if(l.etape==="partenaire"){
     if(!l.sent_at){t="Envoyer le dossier au partenaire";s="Ajoute un mot si tu veux, puis envoie.";b=B("todossier","Aller au dossier","go")}
-    else if(l.hs==="ok"){t="Récupérable : envoyer l'offre";s=l.hc?"« "+l.hc+" »":"";b=B("offre","Offre envoyée","go")}
-    else if(l.hs==="ko"){t="Non récupérable : prévenir le client";s=l.hc?"« "+l.hc+" »":"";b=B("ko","Client prévenu","go")}
-    else{t="En attente du partenaire";s="Envoyé le "+fr(l.sent_at)+" · "+lab(HS,l.hs);const okS=role()==="owner"&&(SH[l.id]||[]).find(x=>x.hs==="ok");if(okS){t="Récupérable selon le "+plab(okS.partner)+" : envoyer l'offre";b=B("offre","Offre envoyée","go")}}
-    if(role()==="owner"&&SH[l.id])s=(s?s+" · ":"")+plab(l.partner)+" : "+lab(HS,l.hs)+SH[l.id].map(x=>" · "+plab(x.partner)+" : "+lab(HS,x.hs)+(x.hc?" « "+x.hc+" »":"")).join("")}
+    else if(hsx(l)==="ok"){t="Récupérable : envoyer l'offre";s=l.hc?"« "+l.hc+" »":"";b=B("offre","Offre envoyée","go")}
+    else if(hsx(l)==="ko"){t="Non récupérable : prévenir le client";s=l.hc?"« "+l.hc+" »":"";b=B("ko","Client prévenu","go")}
+    else{t="En attente du partenaire";s="Envoyé le "+fr(l.sent_at)+" · "+lab(HS,l.hs)}
+    if(role()==="owner"&&SH[l.id])s=(t==="En attente du partenaire"?"Envoyé le "+fr(l.sent_at)+" · ":s?s+" · ":"")+plab(l.partner)+" : "+lab(HS,l.hs)+SH[l.id].map(x=>" · "+plab(x.partner)+" : "+lab(HS,x.hs)+(x.hc?" « "+x.hc+" »":"")).join("")}
   else if(l.etape==="cours"){t="Récupération en cours";s=l.prix?(reste(l)?"Reste "+eur(reste(l))+" à encaisser":"Tout est payé"):"";b=B("recupere","Compte récupéré","go")}
   else if(l.etape==="gagne"){k="Terminé";t=reste(l)?"Solde à encaisser : "+eur(reste(l)):"Compte récupéré, tout est payé";b=reste(l)?B("solde",`Solde reçu, ${eur(reste(l))}`,"go"):""}
   else if(l.etape==="perdu"){k="Lead perdu";t="Pourquoi on l'a perdu ?";b=`<div class="lostbox"><select id="f-pe" aria-label="Raison"><option value="">À préciser</option>${PERTE.map(([kk,n])=>`<option value="${kk}"${kk===l.perte?" selected":""}>${n}</option>`).join("")}</select>${B("rouvrir","Rouvrir le lead")}</div>`}
@@ -720,7 +721,7 @@ const drawer=()=>{const l=D.find(x=>x.id===cur);if(!l)return;const x=nxt(l),a=ac
 ${cp.length?`<div class="shots">${cp.map(c=>`<figure class="shot"><button type="button" class="zb" data-zoom="${esc(c.path)}" aria-label="Agrandir"><img src="${esc(url(c.path))}" alt=""></button><button class="b link" type="button" data-del="${esc(c.id)}">Retirer</button></figure>`).join("")}</div>`:""}</div>
 ${money?`<div class="sec"><h3>Offre</h3><div class="grid2"><label class="f">Prix (€)<input id="f-px" type="number" min="0" step="10" value="${esc(l.prix||"")}" style="width:7.5em"></label><div style="display:grid;gap:5px;font-size:12.5px;color:var(--mute);font-weight:500">Paiement<div class="seg" id="f-pay">${PAY.map(([k,n])=>`<button type="button" data-v="${k}" class="${k===l.pay?"on":""}">${n}</button>`).join("")}</div></div><label class="f">Encaissé (€)<input id="f-rc" type="number" min="0" step="10" value="${esc(l.recu||"")}" style="width:7.5em"></label></div>${l.prix?`<p class="small" style="margin:10px 0 0">${l.recu?"Encaissé "+eur(l.recu):"Rien encaissé"}${reste(l)?", reste "+eur(reste(l)):", tout est payé"}.</p>`:""}</div>`:""}
 <div class="sec" id="sec-dos"><h3>Dossier partenaire</h3><textarea id="f-rs" placeholder="Un mot pour le partenaire (facultatif). Sans nom ni numéro." aria-label="Message au partenaire">${esc(l.resume)}</textarea>
-<div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center">${l.sent_at?`<span class="small">${esc(plab(l.partner))} · ${fr(l.sent_at)} · <b style="color:var(--ink)">${esc(lab(HS,l.hs))}</b>${l.hc?` · « ${esc(l.hc)} »`:""}</span>`:`<select id="f-pt" aria-label="Partenaire">${PARTS.map(([k,n])=>`<option value="${k}"${k===lastP()?" selected":""}>${n}</option>`).join("")}</select><button class="b dark" id="send" type="button">Envoyer le dossier</button><span class="small">Il verra tout le dossier, sauf le téléphone et l'e-mail.</span>`}</div></div>
+<div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center">${l.sent_at?`<span class="small">${esc(plab(l.partner))} · ${fr(l.sent_at)} · <b style="color:var(--ink)">${esc(lab(HS,l.hs))}</b>${l.hc?` · « ${esc(l.hc)} »`:""}</span>${(SH[l.id]||[]).map(x=>`<span class="small" style="flex-basis:100%">${esc(plab(x.partner))} · ${fr(x.sent_at)} · <b style="color:var(--ink)">${esc(lab(HS,x.hs))}</b>${x.hc?` · « ${esc(x.hc)} »`:""}</span>`).join("")}${(()=>{const rest=role()==="owner"?PARTS.filter(([k])=>k!==l.partner&&!(SH[l.id]||[]).some(x=>x.partner===k)):[];return rest.length?`<span style="flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px;align-items:center"><select id="f-pt2" aria-label="Autre partenaire">${rest.map(([k,n])=>`<option value="${k}">${esc(n)}</option>`).join("")}</select><button class="b" id="send2" type="button">Envoyer aussi</button></span>`:""})()}`:`<select id="f-pt" aria-label="Partenaire">${PARTS.map(([k,n])=>`<option value="${k}"${k===lastP()?" selected":""}>${n}</option>`).join("")}</select><button class="b dark" id="send" type="button">Envoyer le dossier</button><span class="small">Il verra tout le dossier, sauf le téléphone et l'e-mail.</span>`}</div></div>
 <div class="sec" style="border-bottom:0"><h3>Historique</h3><div id="hist">${histHtml(l)}</div></div>`;
   $("drw").scrollTop=keepScroll;if(!HIST[l.id])history_(l)};
 
@@ -772,6 +773,7 @@ $("drw").addEventListener("click",async e=>{const l=cl();if(!l)return;
     toast("Capture retirée.",()=>{undone=true;arr.splice(i,0,c);all()});
     setTimeout(async()=>{if(undone)return;const{error}=await sb.from("captures").delete().eq("id",c.id);if(error)return fail(error);await sb.storage.from("captures").remove([c.path]);log(l,"capture retirée")},7200);return}
   const py=e.target.closest("#f-pay button");if(py){put(l,{pay:py.dataset.v});return}
+  if(e.target.id==="send2"){const pt=$("f-pt2").value;e.target.disabled=true;const{data:sh,error}=await sb.from("partner_shares").insert({lead_id:l.id,partner:pt}).select().single();if(error){e.target.disabled=false;return fail(error)}(SH[l.id]=SH[l.id]||[]).push(sh);drawer();all();toast("Dossier envoyé aussi au "+plab(pt)+".");return}
   if(e.target.id==="send"){const resume=$("f-rs").value.trim();
     const pt=$("f-pt").value;try{localStorage.setItem("gu_pt",pt)}catch(_){}if(await put(l,{resume,partner:pt,sent_at:new Date().toISOString(),hs:"analyse",etape:"partenaire",rd:""},"dossier envoyé"))toast("Dossier envoyé au "+plab(pt)+".")}});
 $("drw").addEventListener("change",async e=>{const l=cl();if(!l)return;const id=e.target.id,v=e.target.value;
