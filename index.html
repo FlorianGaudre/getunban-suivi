@@ -909,7 +909,8 @@ sb.auth.onAuthStateChange((ev,session)=>{if(ev==="PASSWORD_RECOVERY")return show
   if(session&&needsPass)return showAuth("newpass");
   if(session)return start();
   if(needsPass){setTimeout(async()=>{const{data:{session:s}}=await sb.auth.getSession();s?showAuth("newpass"):showAuth("login")},600);return}
-  showAuth("login")})();
+  showAuth("login");
+  if(/error_code=otp_expired|link.+expired/i.test(location.hash+location.search)){$("a-err").textContent="Ce lien a expiré (il est valable 1 heure). Écris ton e-mail ci-dessus, puis clique sur « Mot de passe oublié » : tu recevras un nouveau lien pour choisir ton mot de passe.";history.replaceState(null,"",location.pathname)}})();
 }
 </script>
 </body>
