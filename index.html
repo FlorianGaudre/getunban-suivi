@@ -907,7 +907,9 @@ $("f-login").addEventListener("submit",async e=>{e.preventDefault();$("a-err").t
   const{error}=await sb.auth.signInWithPassword({email:$("a-mail").value.trim(),password:$("a-pass").value});
   if(error){$("a-err").textContent="E-mail ou mot de passe incorrect.";return}start()});
 $("a-forgot").addEventListener("click",async()=>{const m=$("a-mail").value.trim();if(!m){$("a-err").textContent="Écris d'abord ton e-mail.";return}
-  await sb.auth.resetPasswordForEmail(m,{redirectTo:location.origin+location.pathname});$("a-err").textContent="";toast("Si ce compte existe, un e-mail vient de partir.")});
+  const fb=$("a-forgot");fb.disabled=true;const{error}=await sb.auth.resetPasswordForEmail(m,{redirectTo:location.origin+location.pathname});setTimeout(()=>fb.disabled=false,30000);
+  if(error){$("a-err").textContent=/rate|429|too many/i.test(error.message+" "+(error.status||""))?"Trop d'e-mails envoyés en peu de temps. Aucun e-mail n'est parti : réessaie dans une heure, une seule fois.":"L'e-mail n'a pas pu partir : "+error.message;return}
+  $("a-err").textContent="";toast("E-mail envoyé. Ouvre le lien dans l'heure, pense à regarder les spams.")});
 $("a-back").addEventListener("click",()=>{history.replaceState(null,"",location.pathname);showAuth("login")});
 const npFr=m=>{m=m||"";if(/session|expired|invalid|jwt|token|lien/i.test(m))return"Ce lien n'est plus valable. Clique sur « Retour à la connexion », écris ton e-mail puis « Mot de passe oublié » : tu recevras un nouveau lien, à ouvrir dans l'heure.";if(/different/i.test(m))return"Choisis un mot de passe différent de l'ancien.";if(/at least|short|weak/i.test(m))return"Mot de passe trop court : 10 caractères minimum.";return m};
 $("f-newpass").addEventListener("submit",async e=>{e.preventDefault();const pw=$("a-np").value,err=$("a-err2"),btn=$("a-npb");err.textContent="";btn.disabled=true;
