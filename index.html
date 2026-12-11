@@ -59,6 +59,7 @@ textarea{width:100%;min-height:80px;resize:vertical;line-height:1.5}
 .app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
 .side{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:2px;padding:16px 12px;border-right:1px solid var(--line);background:var(--panel)}
 .side .logo{padding:4px 8px 18px}
+@media(max-width:560px){.mtop:has(#view2:not(.hid)) .logo{font-size:0;gap:0}.mtop:has(#view2:not(.hid)) .logo b{display:none}.mtop .r{gap:6px}}
 .nv{display:flex;align-items:center;gap:10px;padding:7px 9px;border-radius:7px;text-decoration:none;color:var(--ink2);font-weight:500}
 .nv:hover{background:var(--soft)}
 .nv.on{background:var(--soft);color:var(--ink)}
@@ -260,6 +261,8 @@ label.f{display:grid;gap:5px;font-size:12.5px;color:var(--mute);font-weight:500}
 .sec{padding:16px 22px;border-bottom:1px solid var(--line)}
 .sec h3{font-size:12px;font-weight:600;margin-bottom:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;display:flex;gap:6px}
 .grid2{display:flex;flex-wrap:wrap;gap:14px;align-items:end}
+.prevbar{display:flex;align-items:center;justify-content:space-between;gap:10px 14px;flex-wrap:wrap;background:var(--orsoft);border-bottom:1px solid var(--or);padding:10px 32px;font-size:13.5px;color:var(--ink)}.prevbar.hid{display:none}
+@media(max-width:860px){.prevbar{padding:10px 16px}}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel)}
 .seg button{border:0;background:none;padding:6px 12px;min-height:34px;font-size:13px;color:var(--ink2)}
 .seg button+button{border-left:1px solid var(--line)}
@@ -395,13 +398,14 @@ dialog h2{font-size:17px;margin-bottom:14px}
     </nav>
     <div class="me">
       <div class="u"><span id="who"></span></div>
-      <div class="seg sw hid" id="view" role="group" aria-label="Je suis"><button type="button" data-as="owner">Florian</button><button type="button" data-as="setter">Thomas</button></div>
+      <div class="seg sw hid" id="view" role="group" aria-label="Je suis"><button type="button" data-as="owner">Florian</button><button type="button" data-as="setter">Thomas</button></div><select id="asv" class="asv hid" aria-label="Voir comme" style="width:100%;margin-top:8px"></select>
       <button class="b ghost sm" id="logout" type="button" style="justify-content:flex-start"><svg class="ic"><use href="#i-out"/></svg>Déconnexion</button>
     </div>
   </aside>
 
   <div class="main">
-    <div class="mtop"><div class="logo"><i>G</i>GetUnban <b>Suivi</b></div><div class="r"><div class="seg sw hid" id="view2" role="group" aria-label="Je suis"><button type="button" data-as="owner">Florian</button><button type="button" data-as="setter">Thomas</button></div><button class="b ghost icon" id="logout2" type="button" aria-label="Déconnexion"><svg class="ic"><use href="#i-out"/></svg></button></div></div>
+    <div class="mtop"><div class="logo"><i>G</i>GetUnban <b>Suivi</b></div><div class="r"><div class="seg sw hid" id="view2" role="group" aria-label="Je suis"><button type="button" data-as="owner">Florian</button><button type="button" data-as="setter">Thomas</button></div><select id="asv2" class="asv hid" aria-label="Voir comme" style="min-height:34px;padding:4px 6px;font-size:13px;max-width:78px"></select><button class="b ghost icon" id="logout2" type="button" aria-label="Déconnexion"><svg class="ic"><use href="#i-out"/></svg></button></div></div>
+    <div class="prevbar hid" id="prevbar"><span>Aperçu : tu vois exactement ce que voit <b id="prevl"></b>. Rien n'est modifiable ici.</span><button class="b sm" type="button" id="prevx">Revenir à ma vue</button></div>
 
     <main class="page" id="v-jour">
       <div class="ph"><h1>Aujourd'hui</h1><span class="sub" id="j-sub"></span><div class="r"><button class="b go" type="button" data-add><svg class="ic"><use href="#i-plus"/></svg>Nouveau lead</button></div></div>
@@ -517,9 +521,10 @@ const pill=e=>`<span class="pill st-${esc(e)}">${esc(lab(ET,e))}</span>`;
 
 let ME=null,VIEW="owner",D=[],CAPS={},URLS={},PC=[],NAMES={},F={e:"actifs",s:"all",p:"all",q:""},cur=null,UNDO=null,LOST=null,V="jour",HIST={};
 const role=()=>ME?ME.role:null;
-const owner=()=>role()==="owner"&&VIEW==="owner";
-const isPartner=()=>role()==="partner";
-const isMedia=()=>role()==="media";
+const owner=()=>role()==="owner"&&VIEW==="owner"&&!PREV;
+let PREV=null;
+const isPartner=()=>role()==="partner"||/^p\d+$/.test(PREV||"");
+const isMedia=()=>role()==="media"||PREV==="media";
 
 const toast=(t,u)=>{const e=$("toast");e.textContent=t;UNDO=u||null;if(u){const b=document.createElement("button");b.type="button";b.className="undo";b.textContent="Annuler";b.onclick=()=>{const f=UNDO;UNDO=null;e.classList.remove("on");if(f)f()};e.append(b)}e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>{e.classList.remove("on");UNDO=null},u?7000:2600)};
 const fail=e=>{console.error(e);toast("Erreur : "+(e&&e.message?e.message:"enregistrement impossible")+". Réessaie.")};
@@ -528,7 +533,7 @@ const fail=e=>{console.error(e);toast("Erreur : "+(e&&e.message?e.message:"enreg
 const norm=r=>Object.assign(r,{cree:ymd(new Date(r.created_at)),at:Date.parse(r.created_at),rd:r.rd||"",prix:+r.prix||0,recu:+r.recu||0,temp:r.temp||"",pay:r.pay||"",perte:r.perte||""});
 const load=async()=>{
   if(isMedia()){const{data,error}=await sb.rpc("media_leads");if(error)return fail(error);D=(data||[]).map(r=>norm(Object.assign(r,{id:r.ref})));return}
-  if(isPartner()){const{data,error}=await sb.rpc("partner_cases");if(error)return fail(error);PC=data||[];await signAll(PC.flatMap(c=>c.captures||[]));return}
+  if(isPartner()){const{data,error}=await(PREV?sb.rpc("partner_cases_as",{p_code:PREV}):sb.rpc("partner_cases"));if(error)return fail(error);PC=data||[];await signAll(PC.flatMap(c=>c.captures||[]));return}
   const[{data:ls,error:e1},{data:cs,error:e2}]=await Promise.all([sb.from("leads").select("*").order("created_at",{ascending:false}).limit(2000),sb.from("captures").select("*").order("created_at")]);
   if(e1||e2)return fail(e1||e2);
   D=(ls||[]).map(norm);CAPS={};(cs||[]).forEach(c=>(CAPS[c.lead_id]=CAPS[c.lead_id]||[]).push(c));
@@ -660,7 +665,8 @@ const partner=async()=>{const pa=isPartner();
   let cs;
   if(pa)cs=PC;
   else{const cnt=k=>D.filter(l=>l.sent_at&&l.partner===k).length;$("ptabs").innerHTML=PARTS.map(([k,n])=>`<button class="fc${PSEL===k?" on":""}" type="button" data-pt="${k}">${n}<b>${cnt(k)}</b></button>`).join("");cs=D.filter(l=>l.sent_at&&l.partner===PSEL).sort((a,b)=>b.sent_at.localeCompare(a.sent_at)).map(l=>({ref:l.ref,prenom:l.prenom,plat:l.plat,prob:l.prob,depuis:l.depuis,canal:l.canal,prix:l.prix,pay:l.pay,recu:l.recu,compte:l.compte,resume:l.resume,notes:l.notes,appel:(l.form||{}).appel,usage:(l.form||{}).usage,budget:(l.form||{}).budget,etape:l.etape,sent_at:l.sent_at,hs:l.hs,hc:l.hc,captures:caps(l).map(c=>c.path)}));await signAll(cs.flatMap(c=>c.captures))}
-  $("hlist").innerHTML=cs.map(c=>caseHtml(c,pa)).join("")||'<div class="card empty">Aucun dossier pour le moment.</div>'};
+  $("hlist").innerHTML=cs.map(c=>caseHtml(c,pa)).join("")||'<div class="card empty">Aucun dossier pour le moment.</div>';
+  if(PREV)$("hlist").querySelectorAll("select,textarea,input").forEach(x=>x.disabled=true)};
 
 // --- Fiche -----------------------------------------------------------------
 const FORM=[["reco","Recommandé par"],["anciennete","Sanction depuis"],["appel","Appel fait"],["usage","Usage"],["budget","Budget"],["utm_campaign","Campagne"],["canal_premier","Première source"]];
@@ -800,7 +806,7 @@ document.addEventListener("paste",e=>{if(!cur)return;const fs=[...(e.clipboardDa
 $("drw").addEventListener("dragover",e=>{const z=e.target.closest("#drop");if(z){e.preventDefault();z.classList.add("over")}});
 $("drw").addEventListener("dragleave",e=>{const z=e.target.closest("#drop");if(z)z.classList.remove("over")});
 $("drw").addEventListener("drop",e=>{const z=e.target.closest("#drop");if(z){e.preventDefault();addImgs(e.dataTransfer.files)}});
-$("hlist").addEventListener("change",async e=>{if(!isPartner())return;const ref=e.target.dataset.hs||e.target.dataset.hc;const c=PC.find(x=>x.ref===ref);if(!c)return;
+$("hlist").addEventListener("change",async e=>{if(!isPartner()||PREV)return;const ref=e.target.dataset.hs||e.target.dataset.hc;const c=PC.find(x=>x.ref===ref);if(!c)return;
   if(e.target.dataset.hs)c.hs=e.target.value;else c.hc=e.target.value.trim();
   const{error}=await sb.rpc("partner_update",{p_ref:c.ref,p_hs:c.hs,p_hc:c.hc});if(error)return fail(error);toast("Enregistré.")});
 
@@ -825,6 +831,10 @@ $("per").addEventListener("change",chiffres);
 const showView=()=>{document.querySelectorAll("[data-as]").forEach(b=>b.classList.toggle("on",b.dataset.as===VIEW));if(ME)$("who").textContent=role()==="owner"?(VIEW==="setter"?"Thomas · setting":ME.label+" · direction"):ME.label};
 const setView=v=>{VIEW=v;try{localStorage.setItem("gu_view",VIEW)}catch(_){}showView();route()};
 document.querySelectorAll("[data-as]").forEach(b=>b.addEventListener("click",()=>setView(b.dataset.as)));
+const ASO=[["","Voir comme…"],...PARTS,["media","Media buyer"]];
+["asv","asv2"].forEach(id=>{$(id).innerHTML=ASO.map(([k,n],i)=>`<option value="${k}">${id==="asv2"&&!i?"Vue":n}</option>`).join("");$(id).addEventListener("change",e=>setPrev(e.target.value))});
+const setPrev=async v=>{PREV=v||null;$("asv").value="";$("asv2").value="";closeL();D=[];PC=[];await refresh();route()};
+$("prevx").addEventListener("click",()=>setPrev(null));
 const out=async()=>{await sb.auth.signOut();location.hash="";location.reload()};
 $("logout").addEventListener("click",out);$("logout2").addEventListener("click",out);
 
@@ -851,7 +861,8 @@ const route=()=>{let h=location.hash||"#aujourdhui";const ow=owner(),pa=isPartne
   document.querySelectorAll(".ow").forEach(a=>a.classList.toggle("hid",!ow));
   document.querySelectorAll("[data-add]").forEach(b=>b.classList.toggle("hid",role()!=="owner"));
   $("v-app").classList.toggle("pa",pa||md);
-  $("pah").textContent=pa?"Espace "+ME.label:"Partenaires";$("ptabs").classList.toggle("hid",pa);
+  $("pah").textContent=pa?"Espace "+(PREV?plab(PREV):ME.label):"Partenaires";
+  $("prevbar").classList.toggle("hid",!PREV);$("prevl").textContent=PREV==="media"?"le media buyer":PREV?"le "+plab(PREV):"";$("ptabs").classList.toggle("hid",pa);
   closeL();all();window.scrollTo(0,0)};
 window.addEventListener("hashchange",route);
 
@@ -867,7 +878,7 @@ const start=async()=>{if(started)return;started=true;
   if(error||!p){showAuth("login");$("a-err").textContent="Ce compte n'a pas encore d'accès. Demande à Florian.";started=false;await sb.auth.signOut();return}
   ME=p;$("who").textContent=p.label;NAMES[user.id]=p.label;
   if(p.role!=="partner"){const{data:ps}=await sb.from("profiles").select("id,label");(ps||[]).forEach(x=>NAMES[x.id]=x.label)}
-  if(p.role==="owner"){$("view").classList.remove("hid");$("view2").classList.remove("hid");try{VIEW=localStorage.getItem("gu_view")==="setter"?"setter":"owner"}catch(_){}}
+  if(p.role==="owner"){$("view").classList.remove("hid");$("view2").classList.remove("hid");$("asv").classList.remove("hid");$("asv2").classList.remove("hid");try{VIEW=localStorage.getItem("gu_view")==="setter"?"setter":"owner"}catch(_){}}
   showView();
   $("v-auth").classList.add("hid");$("v-app").classList.remove("hid");
   await refresh();route();
