@@ -381,7 +381,8 @@ dialog h2{font-size:17px;margin-bottom:14px}
   <form id="f-newpass" class="hid">
     <label class="f">Nouveau mot de passe (10 caractères minimum)<input id="a-np" type="password" autocomplete="new-password" minlength="10" required></label>
     <p class="err" id="a-err2" role="alert"></p>
-    <button class="b go" type="submit">Enregistrer</button>
+    <button class="b go" type="submit" id="a-npb">Enregistrer</button>
+    <button class="b link" type="button" id="a-back">Retour à la connexion</button>
   </form>
 </div></div>
 
@@ -488,6 +489,7 @@ dialog h2{font-size:17px;margin-bottom:14px}
 {
 const SB_URL="https://pkcijoftjjyiertoprrb.supabase.co";
 const SB_KEY="sb_publishable_Bo0gdECjdVP3T5zyje1iAw_a0RqAtRg"; // clé publique : sans danger, la base vérifie qui est connecté
+const LINK=(()=>{try{return Object.fromEntries(new URLSearchParams(location.hash.slice(1)))}catch(_){return{}}})();
 const sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 
 const ET=[["nouveau","Nouveau"],["contacte","Contacté"],["discussion","En discussion"],["partenaire","Chez le partenaire"],["offre","Offre envoyée"],["cours","Récupération en cours"],["gagne","Récupéré"],["perdu","Perdu"]];
@@ -902,15 +904,24 @@ $("f-login").addEventListener("submit",async e=>{e.preventDefault();$("a-err").t
   if(error){$("a-err").textContent="E-mail ou mot de passe incorrect.";return}start()});
 $("a-forgot").addEventListener("click",async()=>{const m=$("a-mail").value.trim();if(!m){$("a-err").textContent="Écris d'abord ton e-mail.";return}
   await sb.auth.resetPasswordForEmail(m,{redirectTo:location.origin+location.pathname});$("a-err").textContent="";toast("Si ce compte existe, un e-mail vient de partir.")});
-$("f-newpass").addEventListener("submit",async e=>{e.preventDefault();const{error}=await sb.auth.updateUser({password:$("a-np").value});
-  if(error){$("a-err2").textContent=error.message;return}history.replaceState(null,"",location.pathname);toast("Mot de passe enregistré.");start()});
+$("a-back").addEventListener("click",()=>{history.replaceState(null,"",location.pathname);showAuth("login")});
+const npFr=m=>{m=m||"";if(/session|expired|invalid|jwt|token|lien/i.test(m))return"Ce lien n'est plus valable. Clique sur « Retour à la connexion », écris ton e-mail puis « Mot de passe oublié » : tu recevras un nouveau lien, à ouvrir dans l'heure.";if(/different/i.test(m))return"Choisis un mot de passe différent de l'ancien.";if(/at least|short|weak/i.test(m))return"Mot de passe trop court : 10 caractères minimum.";return m};
+$("f-newpass").addEventListener("submit",async e=>{e.preventDefault();const pw=$("a-np").value,err=$("a-err2"),btn=$("a-npb");err.textContent="";btn.disabled=true;
+  try{let{data:{session}}=await sb.auth.getSession();
+    if(!session&&LINK.access_token&&LINK.refresh_token){const r=await sb.auth.setSession({access_token:LINK.access_token,refresh_token:LINK.refresh_token});session=r.data&&r.data.session}
+    if(session){const{error}=await sb.auth.updateUser({password:pw});if(error)throw error}
+    else if(LINK.access_token){const r=await fetch(SB_URL+"/auth/v1/user",{method:"PUT",headers:{apikey:SB_KEY,Authorization:"Bearer "+LINK.access_token,"Content-Type":"application/json"},body:JSON.stringify({password:pw})});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.msg||j.message||j.error_description||"session");
+      const{error}=await sb.auth.signInWithPassword({email:j.email,password:pw});if(error)throw error}
+    else throw new Error("session");
+  }catch(x){err.textContent=npFr(x&&x.message);btn.disabled=false;return}
+  btn.disabled=false;history.replaceState(null,"",location.pathname);toast("Mot de passe enregistré.");start()});
 
 const needsPass=/type=(invite|recovery)/.test(location.hash);
 sb.auth.onAuthStateChange((ev,session)=>{if(ev==="PASSWORD_RECOVERY")return showAuth("newpass")});
 (async()=>{const{data:{session}}=await sb.auth.getSession();
   if(session&&needsPass)return showAuth("newpass");
   if(session)return start();
-  if(needsPass){setTimeout(async()=>{const{data:{session:s}}=await sb.auth.getSession();s?showAuth("newpass"):showAuth("login")},600);return}
+  if(needsPass){setTimeout(async()=>{const{data:{session:s}}=await sb.auth.getSession();(s||LINK.access_token)?showAuth("newpass"):showAuth("login")},600);return}
   showAuth("login");
   if(/error_code=otp_expired|link.+expired/i.test(location.hash+location.search)){$("a-err").textContent="Ce lien a expiré (il est valable 1 heure). Écris ton e-mail ci-dessus, puis clique sur « Mot de passe oublié » : tu recevras un nouveau lien pour choisir ton mot de passe.";history.replaceState(null,"",location.pathname)}})();
 }
