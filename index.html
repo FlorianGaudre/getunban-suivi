@@ -842,7 +842,9 @@ const showView=()=>{document.querySelectorAll("[data-as]").forEach(b=>b.classLis
 const setView=v=>{VIEW=v;try{localStorage.setItem("gu_view",VIEW)}catch(_){}showView();route()};
 document.querySelectorAll("[data-as]").forEach(b=>b.addEventListener("click",()=>setView(b.dataset.as)));
 const og=(l,a)=>`<optgroup label="${l}">`+a.map(([k,n])=>`<option value="${k}">${esc(n)}</option>`).join("")+"</optgroup>";
-["asv","asv2"].forEach(id=>{$(id).innerHTML=`<option value="">${id==="asv2"?"Vue":"Voir comme…"}</option>`+og("Partenaires unban",PARTS)+og("Apporteurs de prospects",APPS.map(([k,n])=>["a:"+k,n]))+og("Équipe",[["media","Media buyer"]]);$(id).addEventListener("change",e=>setPrev(e.target.value))});
+const PTAG={p1:"H",p2:"F"};
+const fillAs=()=>["asv","asv2"].forEach(id=>{$(id).innerHTML=`<option value="">${id==="asv2"?"Vue":"Voir comme…"}</option>`+og("Partenaires unban",PARTS)+og("Apporteurs de prospects",APPS.map(([k,n])=>["a:"+k,n]))+og("Équipe",[["media","Media buyer"]])});
+fillAs();["asv","asv2"].forEach(id=>$(id).addEventListener("change",e=>setPrev(e.target.value)));
 const setPrev=async v=>{PREV=v||null;$("asv").value="";$("asv2").value="";closeL();D=[];PC=[];await refresh();route()};
 $("prevx").addEventListener("click",()=>setPrev(null));
 const out=async()=>{await sb.auth.signOut();location.hash="";location.reload()};
@@ -871,7 +873,7 @@ const route=()=>{let h=location.hash||"#aujourdhui";const ow=owner(),pa=isPartne
   document.querySelectorAll(".ow").forEach(a=>a.classList.toggle("hid",!ow));
   document.querySelectorAll("[data-add]").forEach(b=>b.classList.toggle("hid",role()!=="owner"));
   $("v-app").classList.toggle("pa",pa||md);
-  $("pah").textContent=pa?"Espace "+(PREV?plab(PREV):ME.label):"Partenaires";
+  $("pah").textContent=pa?"Espace "+(PREV?plab(PREV).replace(/ \(.\)$/,""):ME.label):"Partenaires";
   $("prevbar").classList.toggle("hid",!PREV);$("prevl").textContent=PREV==="media"?"le media buyer":isApp()?"l'apporteur "+alab(appCode()):PREV?"le "+plab(PREV):"";$("ptabs").classList.toggle("hid",pa);
   closeL();all();window.scrollTo(0,0)};
 window.addEventListener("hashchange",route);
@@ -888,7 +890,7 @@ const start=async()=>{if(started)return;started=true;
   if(error||!p){showAuth("login");$("a-err").textContent="Ce compte n'a pas encore d'accès. Demande à Florian.";started=false;await sb.auth.signOut();return}
   ME=p;$("who").textContent=p.label;NAMES[user.id]=p.label;
   if(p.role!=="partner"){const{data:ps}=await sb.from("profiles").select("id,label");(ps||[]).forEach(x=>NAMES[x.id]=x.label)}
-  if(p.role==="owner"){$("view").classList.remove("hid");$("view2").classList.remove("hid");$("asv").classList.remove("hid");$("asv2").classList.remove("hid");try{VIEW=localStorage.getItem("gu_view")==="setter"?"setter":"owner"}catch(_){}}
+  if(p.role==="owner"){PARTS.forEach(x=>{if(PTAG[x[0]]&&!x[1].endsWith(")"))x[1]+=" ("+PTAG[x[0]]+")"});fillAs();$("view").classList.remove("hid");$("view2").classList.remove("hid");$("asv").classList.remove("hid");$("asv2").classList.remove("hid");try{VIEW=localStorage.getItem("gu_view")==="setter"?"setter":"owner"}catch(_){}}
   showView();
   $("v-auth").classList.add("hid");$("v-app").classList.remove("hid");
   await refresh();route();
