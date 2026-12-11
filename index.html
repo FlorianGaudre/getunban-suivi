@@ -516,7 +516,7 @@ const hm=t=>{const d=new Date(t);return fr(ymd(d))+" "+pad(d.getHours())+":"+pad
 const digits=t=>{let d=String(t||"").replace(/[^\d+]/g,"");if(d.startsWith("+"))d=d.slice(1);else if(d.startsWith("00"))d=d.slice(2);else if(/^0\d{9}$/.test(d))d="33"+d.slice(1);if(/^330\d{9}$/.test(d))d="33"+d.slice(3);return d};
 const I=(n,c)=>`<svg class="ic${c?" "+c:""}"><use href="#i-${n}"/></svg>`;
 const PARTS=[["p1","Partenaire 1"],["p2","Partenaire 2"],["p3","Partenaire 3"]];
-let PSEL="p1";
+let PSEL="p1",SH={};
 const plab=k=>lab(PARTS,k)||"Partenaire";
 const lastP=()=>{try{return localStorage.getItem("gu_pt")||"p1"}catch(_){return"p1"}};
 const pill=e=>`<span class="pill st-${esc(e)}">${esc(lab(ET,e))}</span>`;
@@ -544,6 +544,7 @@ const load=async()=>{
   const[{data:ls,error:e1},{data:cs,error:e2}]=await Promise.all([sb.from("leads").select("*").order("created_at",{ascending:false}).limit(2000),sb.from("captures").select("*").order("created_at")]);
   if(e1||e2)return fail(e1||e2);
   D=(ls||[]).map(norm);CAPS={};(cs||[]).forEach(c=>(CAPS[c.lead_id]=CAPS[c.lead_id]||[]).push(c));
+  SH={};if(role()==="owner"){const{data:sh}=await sb.from("partner_shares").select("*");(sh||[]).forEach(s=>(SH[s.lead_id]=SH[s.lead_id]||[]).push(s))}
 };
 const signAll=async paths=>{const need=paths.filter(p=>!URLS[p]||URLS[p].exp<Date.now());if(!need.length)return;
   const{data}=await sb.storage.from("captures").createSignedUrls(need,3600);(data||[]).forEach(x=>{if(x.signedUrl)URLS[x.path]={u:x.signedUrl,exp:Date.now()+3300e3}})};
@@ -671,7 +672,7 @@ const partner=async()=>{const pa=isPartner();
   $("pnote").textContent=pa?"Vos dossiers. Pour chacun, indiquez s'il est récupérable, le délai, les informations manquantes et le prix.":"Exactement ce que voit le partenaire : tout le dossier, captures, source et prix compris. Jamais le téléphone ni l'e-mail.";
   let cs;
   if(pa)cs=PC;
-  else{const cnt=k=>D.filter(l=>l.sent_at&&l.partner===k).length;$("ptabs").innerHTML=PARTS.map(([k,n])=>`<button class="fc${PSEL===k?" on":""}" type="button" data-pt="${k}">${n}<b>${cnt(k)}</b></button>`).join("");cs=D.filter(l=>l.sent_at&&l.partner===PSEL).sort((a,b)=>b.sent_at.localeCompare(a.sent_at)).map(l=>({ref:l.ref,prenom:l.prenom,plat:l.plat,prob:l.prob,depuis:l.depuis,canal:l.canal,prix:l.prix,pay:l.pay,recu:l.recu,compte:l.compte,resume:l.resume,notes:l.notes,appel:(l.form||{}).appel,usage:(l.form||{}).usage,budget:(l.form||{}).budget,etape:l.etape,sent_at:l.sent_at,hs:l.hs,hc:l.hc,captures:caps(l).map(c=>c.path)}));await signAll(cs.flatMap(c=>c.captures))}
+  else{const cnt=k=>D.filter(l=>(l.sent_at&&l.partner===k)||(SH[l.id]||[]).some(s=>s.partner===k)).length;$("ptabs").innerHTML=PARTS.map(([k,n])=>`<button class="fc${PSEL===k?" on":""}" type="button" data-pt="${k}">${n}<b>${cnt(k)}</b></button>`).join("");const{data:pcs,error:pe}=await sb.rpc("partner_cases_as",{p_code:PSEL});if(pe)return fail(pe);cs=pcs||[];await signAll(cs.flatMap(c=>c.captures||[]));}
   $("hlist").innerHTML=cs.map(c=>caseHtml(c,pa)).join("")||'<div class="card empty">Aucun dossier pour le moment.</div>';
   if(PREV)$("hlist").querySelectorAll("select,textarea,input").forEach(x=>x.disabled=true)};
 
@@ -698,7 +699,8 @@ const card=l=>{const B=(r,t,c)=>`<button class="b ${c||""}" type="button" data-r
     if(!l.sent_at){t="Envoyer le dossier au partenaire";s="Ajoute un mot si tu veux, puis envoie.";b=B("todossier","Aller au dossier","go")}
     else if(l.hs==="ok"){t="Récupérable : envoyer l'offre";s=l.hc?"« "+l.hc+" »":"";b=B("offre","Offre envoyée","go")}
     else if(l.hs==="ko"){t="Non récupérable : prévenir le client";s=l.hc?"« "+l.hc+" »":"";b=B("ko","Client prévenu","go")}
-    else{t="En attente du partenaire";s="Envoyé le "+fr(l.sent_at)+" · "+lab(HS,l.hs)}}
+    else{t="En attente du partenaire";s="Envoyé le "+fr(l.sent_at)+" · "+lab(HS,l.hs);const okS=role()==="owner"&&(SH[l.id]||[]).find(x=>x.hs==="ok");if(okS){t="Récupérable selon le "+plab(okS.partner)+" : envoyer l'offre";b=B("offre","Offre envoyée","go")}}
+    if(role()==="owner"&&SH[l.id])s=(s?s+" · ":"")+plab(l.partner)+" : "+lab(HS,l.hs)+SH[l.id].map(x=>" · "+plab(x.partner)+" : "+lab(HS,x.hs)+(x.hc?" « "+x.hc+" »":"")).join("")}
   else if(l.etape==="cours"){t="Récupération en cours";s=l.prix?(reste(l)?"Reste "+eur(reste(l))+" à encaisser":"Tout est payé"):"";b=B("recupere","Compte récupéré","go")}
   else if(l.etape==="gagne"){k="Terminé";t=reste(l)?"Solde à encaisser : "+eur(reste(l)):"Compte récupéré, tout est payé";b=reste(l)?B("solde",`Solde reçu, ${eur(reste(l))}`,"go"):""}
   else if(l.etape==="perdu"){k="Lead perdu";t="Pourquoi on l'a perdu ?";b=`<div class="lostbox"><select id="f-pe" aria-label="Raison"><option value="">À préciser</option>${PERTE.map(([kk,n])=>`<option value="${kk}"${kk===l.perte?" selected":""}>${n}</option>`).join("")}</select>${B("rouvrir","Rouvrir le lead")}</div>`}
