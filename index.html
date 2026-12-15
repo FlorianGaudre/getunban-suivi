@@ -358,6 +358,7 @@ dialog h2{font-size:17px;margin-bottom:14px}
   <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></symbol>
   <symbol id="i-board" viewBox="0 0 24 24"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/></symbol>
   <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></symbol>
+  <symbol id="i-ad" viewBox="0 0 24 24"><path d="M3 10v4h3l6 4V6L6 10H3zM16 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></symbol>
   <symbol id="i-hand" viewBox="0 0 24 24"><path d="M7 11l4-4a2.8 2.8 0 0 1 4 0l5 5M3 13l5 5a2 2 0 0 0 3 0l1-1M14 14l-2 2M17 11l-3 3"/></symbol>
   <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></symbol>
   <symbol id="i-wa" viewBox="0 0 24 24"><path d="M3.5 20.5l1.3-4.2A8.5 8.5 0 1 1 8 19.6z"/><path d="M9 9.5c.3 2.4 2.6 4.8 5.5 5.5l1.2-1.4-1.8-1-.9.9c-1-.4-2-1.4-2.4-2.4l.9-.9-1-1.8z"/></symbol>
@@ -397,6 +398,7 @@ dialog h2{font-size:17px;margin-bottom:14px}
       <div class="grp ow">Pilotage</div>
       <a class="nv ow" href="#chiffres" data-v="chif"><svg class="ic"><use href="#i-chart"/></svg>Chiffres</a>
       <a class="nv ow" href="#partenaires" data-v="pa"><svg class="ic"><use href="#i-hand"/></svg>Partenaires<span class="ct" id="c-pa"></span></a>
+      <a class="nv ow" href="#pubs" data-v="src"><svg class="ic"><use href="#i-ad"/></svg>Pubs</a>
     </nav>
     <div class="me">
       <div class="u"><span id="who"></span></div>
@@ -455,6 +457,7 @@ dialog h2{font-size:17px;margin-bottom:14px}
         <div class="card"><h3>Par source</h3><div style="overflow-x:auto"><table class="tbl ct2 st"><thead><tr><th>Source</th><th class="n">Leads</th><th class="n">Clients</th><th class="n">Conversion</th></tr></thead><tbody id="s-src"></tbody></table></div></div>
         <div class="card"><h3>Par campagne</h3><div style="overflow-x:auto"><table class="tbl ct2 st"><thead><tr><th>Campagne</th><th class="n">Leads</th><th class="n">Clients</th><th class="n">Conversion</th></tr></thead><tbody id="s-cmp"></tbody></table></div></div>
       </div>
+      <div class="cgrid" id="s-pub" style="margin-top:16px;grid-template-columns:1fr"><div class="card"><h3>Publicités <span class="mu" id="s-psync" style="font-weight:400;font-size:12px;margin-left:6px"></span></h3><div class="kpis" id="s-pk" style="margin:8px 0 14px"></div><div style="overflow-x:auto"><table class="tbl ct2 st"><thead><tr><th>Campagne</th><th class="n">Dépense</th><th class="n">Clics</th><th class="n">Leads</th><th class="n">Coût / lead</th><th class="n">Qualifiés</th><th class="n">Coût / qualifié</th><th class="n">Clients</th><th class="n">Coût / client</th></tr></thead><tbody id="s-pt"></tbody></table></div></div></div>
       <div class="cgrid" style="margin-top:16px;grid-template-columns:1fr"><div class="card"><h3 id="s-lh">Tous les leads</h3><div style="overflow-x:auto"><table class="tbl ct2 st sl"><thead id="s-head"></thead><tbody id="s-list"></tbody></table></div></div></div>
     </main>
   </div>
@@ -465,6 +468,7 @@ dialog h2{font-size:17px;margin-bottom:14px}
     <a href="#pipeline" data-v="pipe"><svg class="ic"><use href="#i-board"/></svg>Pipeline</a>
     <a href="#chiffres" data-v="chif" class="ow"><svg class="ic"><use href="#i-chart"/></svg>Chiffres</a>
     <a href="#partenaires" data-v="pa" class="ow"><svg class="ic"><use href="#i-hand"/></svg>Partenaire</a>
+    <a href="#pubs" data-v="src" class="ow"><svg class="ic"><use href="#i-ad"/></svg>Pubs</a>
   </nav>
 </div>
 
@@ -728,10 +732,27 @@ ${money?`<div class="sec"><h3>Offre</h3><div class="grid2"><label class="f">Prix
 <div class="sec" style="border-bottom:0"><h3>Historique</h3><div id="hist">${histHtml(l)}</div></div>`;
   $("drw").scrollTop=keepScroll;if(!HIST[l.id])history_(l)};
 
+let AD=[],ADSYNC=null;
+const loadAds=async()=>{if(!(isMedia()||role()==="owner")||isApp())return;const[{data:a},{data:s}]=await Promise.all([sb.from("ad_stats").select("*").gte("day",day(-180)),sb.from("ad_sync_log").select("at,ok").order("at",{ascending:false}).limit(1)]);AD=a||[];ADSYNC=(s||[])[0]||null};
+const pubs=P=>{const from=P?day(-(P-1)):"",eur=v=>{const d=v>=100||Number.isInteger(v)?0:2;return v.toLocaleString("fr-FR",{style:"currency",currency:"EUR",minimumFractionDigits:d,maximumFractionDigits:d})},cost=(s,n)=>n&&s?eur(s/n):"—";
+  const PL={meta:"Meta",google:"Google",test:"Test"},CAN={meta_ads:"meta",google_ads:"google"};
+  const camp=l=>(l.utm_campaign??l.form?.utm_campaign??"").trim(),qual=l=>l.qualif??/^(oui|yes)/i.test(l.form?.budget||""),won=l=>["cours","gagne"].includes(l.etape);
+  const C={};AD.filter(r=>!from||r.day>=from).forEach(r=>{const k=r.platform+"|"+r.campaign_id,c=C[k]=C[k]||{pl:r.platform,id:r.campaign_id,nm:r.campaign_name||r.campaign_id,s:0,cl:0,n:0,q:0,w:0};c.s+=+r.spend||0;c.cl+=+r.clicks||0;if(r.campaign_name)c.nm=r.campaign_name});
+  const byName={};Object.values(C).forEach(c=>{byName[c.nm.toLowerCase()]=c;byName[String(c.id).toLowerCase()]=c});
+  D.filter(l=>(!from||l.cree>=from)&&(CAN[l.canal]||(camp(l)&&byName[camp(l).toLowerCase()]))).forEach(l=>{let c=byName[camp(l).toLowerCase()];
+    if(!c){const pl=CAN[l.canal],k=pl+"|?";c=C[k]=C[k]||{pl,id:"?",nm:"Campagne non identifiée",s:0,cl:0,n:0,q:0,w:0}}
+    c.n++;if(qual(l))c.q++;if(won(l))c.w++});
+  const R=Object.values(C).sort((a,b)=>b.s-a.s||b.n-a.n),T=R.reduce((t,c)=>(t.s+=c.s,t.n+=c.n,t.q+=c.q,t.w+=c.w,t),{s:0,n:0,q:0,w:0});
+  const k=(v,lb)=>`<div class="kpi"><span>${lb}</span><b>${v}</b></div>`;
+  $("s-pk").innerHTML=k(eur(T.s),"Dépense")+k(T.n,"Leads pub")+k(cost(T.s,T.n),"Coût / lead")+k(cost(T.s,T.q),"Coût / qualifié")+k(cost(T.s,T.w),"Coût / client");
+  const tr=(c,tot)=>`<tr${tot?' style="background:var(--bg2,#f6f5f2)"':""}><td><b>${esc(c.nm)}</b>${tot?"":`<div class="mu">${esc(PL[c.pl]||c.pl||"")}</div>`}</td><td class="n">${c.s?eur(c.s):"—"}</td><td class="n">${c.cl||"—"}</td><td class="n">${c.n}</td><td class="n">${cost(c.s,c.n)}</td><td class="n">${c.q}</td><td class="n">${cost(c.s,c.q)}</td><td class="n">${c.w}</td><td class="n">${cost(c.s,c.w)}</td></tr>`;
+  const PT={};R.forEach(c=>{const p=PT[c.pl]=PT[c.pl]||{nm:"Total "+(PL[c.pl]||c.pl),s:0,cl:0,n:0,q:0,w:0,k:0};p.s+=c.s;p.cl+=c.cl;p.n+=c.n;p.q+=c.q;p.w+=c.w;p.k++});
+  $("s-pt").innerHTML=R.length?Object.keys(PT).map(pl=>R.filter(c=>c.pl===pl).map(c=>tr(c)).join("")+(PT[pl].k>1?tr(PT[pl],1):"")).join(""):`<tr><td colspan="9" class="mu">Aucune dépense pub sur la période. Les chiffres arrivent dès que Meta et Google sont connectés.</td></tr>`;
+  $("s-psync").textContent=ADSYNC?(ADSYNC.ok?"Mis à jour ":"Dernier essai en erreur ")+new Date(ADSYNC.at).toLocaleString("fr-FR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"Pas encore connecté"};
 const sources=()=>{const won=l=>["cours","gagne"].includes(l.etape);const P=+$("sper").value,ap=isApp()?appCode():null;
   const DP=D.filter(l=>(!P||l.cree>=day(-(P-1)))&&(!ap||l.canal==="partenaire:"+ap));
-  $("s-h1").textContent=ap?"Espace "+alab(ap):"Sources des leads";$("s-sub").textContent=ap?"Les prospects que vous nous avez envoyés, et où ils en sont.":"D'où viennent les leads, et combien deviennent clients.";
-  $("s-grid").classList.toggle("hid",!!ap);$("s-lh").textContent=ap?"Vos prospects":"Tous les leads";
+  $("s-h1").textContent=ap?"Espace "+alab(ap):"Sources et pubs";$("s-sub").textContent=ap?"Les prospects que vous nous avez envoyés, et où ils en sont.":"D'où viennent les leads, et combien deviennent clients.";
+  $("s-grid").classList.toggle("hid",!!ap);$("s-pub").classList.toggle("hid",!!ap);if(!ap)pubs(P);$("s-lh").textContent=ap?"Vos prospects":"Tous les leads";
   $("s-head").innerHTML="<tr>"+(ap?["Reçu","Prénom","Plateforme","Étape"]:["Reçu","Prénom","Source","Campagne","Plateforme","Étape"]).map(t=>"<th>"+t+"</th>").join("")+"</tr>";
   const pct=(a,b)=>(b?Math.round(a/b*100):0)+" %";
   const grp=f=>{const m={};DP.forEach(l=>{const k=f(l);if(!k)return;(m[k]=m[k]||{n:0,w:0}).n++;if(won(l))m[k].w++});return Object.entries(m).sort((a,b)=>b[1].n-a[1].n||a[0].localeCompare(b[0]))};
@@ -741,12 +762,12 @@ const sources=()=>{const won=l=>["cours","gagne"].includes(l.etape);const P=+$("
   if(ap){$("s-list").innerHTML=DP.length?DP.map(l=>`<tr><td class="dt">${esc(hm(l.at))}</td><td><b>${esc(l.prenom||"Sans prénom")}</b></td><td>${esc(l.plat||"—")}</td><td>${pill(l.etape)}</td></tr>`).join(""):`<tr><td colspan="4" class="mu">Aucun prospect sur la période.</td></tr>`;return}
   const rows=(arr,empty)=>arr.length?arr.map(([s,x])=>`<tr><td>${esc(s)}</td><td class="n">${x.n}</td><td class="n">${x.w}</td><td class="n">${pct(x.w,x.n)}</td></tr>`).join(""):`<tr><td colspan="4" class="mu">${empty}</td></tr>`;
   $("s-src").innerHTML=rows(bySrc,"Aucun lead sur la période.");
-  $("s-cmp").innerHTML=rows(grp(l=>l.utm_campaign),"Aucune campagne renseignée sur la période.");
-  $("s-list").innerHTML=DP.length?DP.map(l=>{const s=SRC(l.canal),f=l.canal_premier?SRC(l.canal_premier):"";return`<tr><td class="dt">${esc(hm(l.at))}</td><td><b>${esc(l.prenom||"Sans prénom")}</b></td><td>${esc(s)}${f&&f!==s?`<div class="mu">1re visite : ${esc(f)}</div>`:""}</td><td>${esc(l.utm_campaign||"—")}</td><td>${esc(l.plat||"—")}</td><td>${pill(l.etape)}</td></tr>`}).join(""):`<tr><td colspan="6" class="mu">Aucun lead sur la période.</td></tr>`};
+  $("s-cmp").innerHTML=rows(grp(l=>l.utm_campaign??l.form?.utm_campaign),"Aucune campagne renseignée sur la période.");
+  $("s-list").innerHTML=DP.length?DP.map(l=>{const s=SRC(l.canal),f=l.canal_premier?SRC(l.canal_premier):"";return`<tr><td class="dt">${esc(hm(l.at))}</td><td><b>${esc(l.prenom||"Sans prénom")}</b></td><td>${esc(s)}${f&&f!==s?`<div class="mu">1re visite : ${esc(f)}</div>`:""}</td><td>${esc(l.utm_campaign||l.form?.utm_campaign||"—")}</td><td>${esc(l.plat||"—")}</td><td>${pill(l.etape)}</td></tr>`}).join(""):`<tr><td colspan="6" class="mu">Aucun lead sur la période.</td></tr>`};
 $("sper").addEventListener("change",sources);
-const VIEWS={jour,leads,pipe,chif:chiffres,pa:partner};
+const VIEWS={jour,leads,pipe,chif:chiffres,pa:partner,src:sources};
 const all=()=>{if(isMedia()||isApp())return sources();if(isPartner())return partner();jour();if(V!=="jour"&&VIEWS[V])VIEWS[V]();if(cur)drawer()};
-const refresh=async()=>{await load();if(!isPartner())await signAll(Object.values(CAPS).flat().map(c=>c.path));all()};
+const refresh=async()=>{await load();await loadAds();if(!isPartner())await signAll(Object.values(CAPS).flat().map(c=>c.path));all()};
 const openL=id=>{cur=id;$("drw").scrollTop=0;drawer();document.body.classList.add("open");$("close").focus()};
 const closeL=()=>{cur=null;document.body.classList.remove("open")};
 const cl=()=>D.find(x=>x.id===cur);
@@ -877,10 +898,10 @@ const route=()=>{let h=location.hash||"#aujourdhui";const ow=owner(),pa=isPartne
   const md=isMedia()||isApp();
   if(md){if(h!=="#sources")history.replaceState(null,"","#sources");h="#sources"}
   else if(pa){if(h!=="#dossiers")history.replaceState(null,"","#dossiers");h="#dossiers"}
-  else{const ok=ow?["#aujourdhui","#leads","#pipeline","#chiffres","#partenaires"]:["#aujourdhui","#leads","#pipeline"];
+  else{const ok=ow?["#aujourdhui","#leads","#pipeline","#chiffres","#partenaires","#pubs"]:["#aujourdhui","#leads","#pipeline"];
     if(ow&&h.startsWith("#partenaire")&&h!=="#partenaires"){h="#partenaires";history.replaceState(null,"",h)}
     if(!ok.includes(h)){h="#aujourdhui";history.replaceState(null,"",h)}}
-  V={"#aujourdhui":"jour","#leads":"leads","#pipeline":"pipe","#chiffres":"chif","#partenaires":"pa","#dossiers":"pa","#sources":"src"}[h];
+  V={"#aujourdhui":"jour","#leads":"leads","#pipeline":"pipe","#chiffres":"chif","#partenaires":"pa","#dossiers":"pa","#sources":"src","#pubs":"src"}[h];
   ["jour","leads","pipe","chif","pa","src"].forEach(k=>$("v-"+k).classList.toggle("hid",k!==V));
   document.querySelectorAll("[data-v]").forEach(a=>a.classList.toggle("on",a.dataset.v===V));
   document.querySelectorAll(".ow").forEach(a=>a.classList.toggle("hid",!ow));
