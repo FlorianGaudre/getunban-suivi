@@ -285,6 +285,7 @@ button.kpi:hover{border-color:var(--mute)}
 .cs p{margin:10px 0 0;white-space:pre-wrap}
 .kv{display:grid;grid-template-columns:9em minmax(0,1fr);gap:5px 12px;font-size:13.5px;margin:12px 0 0}
 .kv dt{color:var(--mute)}.kv dd{margin:0;overflow-wrap:anywhere}
+.qrow{display:grid;grid-template-columns:1fr 1.4fr;gap:10px}.qrow .f{min-width:0}.qrow input{width:100%;min-width:0}
 .osd{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:12px}
 .pshots{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.pshots img{width:84px;aspect-ratio:3/4;object-fit:cover;border-radius:8px;border:2px solid var(--or);cursor:zoom-in;background:var(--soft)}
 .pts{display:flex;flex-wrap:wrap;gap:8px}.pts label{display:flex;align-items:center;gap:8px;min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:8px;font-size:13px;font-weight:500;cursor:pointer}.pts label:has(:checked){border-color:var(--ink)}.pts input{width:16px;height:16px;margin:0;accent-color:#ff6a13}
@@ -633,8 +634,12 @@ const load=async()=>{
   const[{data:ls,error:e1},{data:cs,error:e2}]=await Promise.all([sb.from("leads").select("*").order("created_at",{ascending:false}).limit(2000),sb.from("captures").select("*").order("created_at")]);
   if(e1||e2)return fail(e1||e2);
   D=(ls||[]).map(norm);CAPS={};(cs||[]).forEach(c=>(CAPS[c.lead_id]=CAPS[c.lead_id]||[]).push(c));
-  SH={};if(role()==="owner"){const{data:sh}=await sb.from("partner_shares").select("*");(sh||[]).forEach(s=>(SH[s.lead_id]=SH[s.lead_id]||[]).push(s))}
+  SH={};if(role()==="owner"){const{data:sh}=await sb.from("partner_shares").select("*");(sh||[]).forEach(s=>(SH[s.lead_id]=SH[s.lead_id]||[]).push(s));const{data:pq}=await sb.from("partner_quotes").select("*");PQ={};(pq||[]).forEach(q=>(PQ[q.lead_id]=PQ[q.lead_id]||{})[q.partner]=q)}
 };
+let PQ={};
+const qOf=(l,p)=>l&&PQ[l.id]&&PQ[l.id][p]||null;
+const qTxt=q=>q?[q.price!=null?eur(q.price):"",q.delai||""].filter(Boolean).join(", "):"";
+const qForm=(R,c,who)=>`<div class="qrow"><label class="f">${who} (€)<input type="number" min="0" step="1" inputmode="decimal" data-hp="${R}" value="${c.hp??""}" placeholder="ex. 400"></label><label class="f">Délai<input type="text" maxlength="200" data-hd="${R}" value="${esc(c.hd||"")}" placeholder="ex. 5 jours"></label></div>`;
 const signAll=async paths=>{const need=paths.filter(p=>!URLS[p]||URLS[p].exp<Date.now());if(!need.length)return;
   const{data}=await sb.storage.from("captures").createSignedUrls(need,3600);(data||[]).forEach(x=>{if(x.signedUrl)URLS[x.path]={u:x.signedUrl,exp:Date.now()+3300e3}})};
 const url=p=>URLS[p]?URLS[p].u:"";
@@ -752,7 +757,7 @@ const rcv=()=>{const ls=rcList(),ow=owner();
       <div class="rt"><span class="av">${esc(ini(l.prenom))}</span><div class="who"><b>${esc(l.prenom||"Sans prénom")}</b><span>${esc(l.ref||"")}${l.plat?" · "+esc(l.plat):""}</span></div><div class="jx"><b>J+${d}</b><span>${d===0?"aujourd'hui":d===1?"1 jour":d+" jours"}</span></div></div>
       <div class="rb">${l.prob?`<div class="pb">${esc(l.prob)}</div>`:""}
         <div class="ln">${I("cal")}<span>Lancée le <b>${esc(longD(since(l)))}</b></span></div>
-        ${pts.length?`<div class="ln">${I("hand")}<span>${pts.map(p=>`Chez <b>${esc(plab(p))}</b> : ${esc(st(p))}`).join("<br>")}</span></div>`:""}
+        ${pts.length?`<div class="ln">${I("hand")}<span>${pts.map(p=>`Chez <b>${esc(plab(p))}</b> : ${esc(st(p))}${qOf(l,p)?" · "+esc(qTxt(qOf(l,p))):""}`).join("<br>")}</span></div>`:""}
         ${l.prix?`<div class="pay"><div><span>Encaissé <b>${eur(l.recu)}</b> sur ${eur(l.prix)}</span><span>${reste(l)?"reste "+eur(reste(l)):"tout est payé"}</span></div><i><u style="width:${pct}%"></u></i></div>`:""}</div>
       <div class="rf"><button class="b sm" type="button" data-open-btn="${esc(l.id)}">Voir la fiche</button><button class="b sm go" type="button" data-win="${esc(l.id)}" data-stop>${I("check")}Compte récupéré</button></div>
     </article>`}).join("")||`<div class="card empty">Aucune récupération en cours pour l'instant.</div>`};
@@ -775,7 +780,9 @@ const stripeFee=l=>{const c=CL[l.id]||{};if(c.pay_method!=="stripe")return 0;if(
 const stripeAuto=l=>{const n=l.pay==="moitie"&&l.recu>=l.prix&&l.prix?2:1;return(+l.recu||0)*(+CR.stripe_pct||0)/100+(+CR.stripe_fixed||0)*n};
 const pWho=l=>{const all=[...(l.sent_at&&l.partner?[{partner:l.partner,hs:l.hs}]:[]),...(SH[l.id]||[])];if(!all.length)return null;
   return(all.find(x=>x.hs==="fait")||all.find(x=>x.hs==="cours")||all.find(x=>x.hs==="ok")||all[0]).partner};
-const rCost=l=>{if(l.etape!=="gagne")return 0;const c=CL[l.id];return c&&c.partner_cost!=null?+c.partner_cost:0};
+const qCost=l=>{const q=qOf(l,pWho(l));return q&&q.price!=null?+q.price:null};
+const rKnown=l=>{const c=CL[l.id];return c&&c.partner_cost!=null?+c.partner_cost:qCost(l)};
+const rCost=l=>l.etape==="gagne"?rKnown(l)||0:0;
 const apCom=(l,k)=>{const pct=+CR[k+"_pct"]||0;if(CR[k+"_base"]==="prix")return["cours","gagne"].includes(l.etape)?(+l.prix||0)*pct/100:0;return(+l.recu||0)*pct/100};
 const ccalc=([a,b])=>{const ins=x=>x>=a&&x<=b;const L=D.filter(l=>ins(ldate(l)));
   const paid=L.filter(l=>(+l.recu||0)>0),brut=paid.reduce((s,l)=>s+(+l.recu||0),0),fees=paid.reduce((s,l)=>s+stripeFee(l),0);
@@ -783,7 +790,7 @@ const ccalc=([a,b])=>{const ins=x=>x>=a&&x<=b;const L=D.filter(l=>ins(ldate(l)))
   const exp=CM.filter(m=>m.kind==="expense"&&ins(m.at)).reduce((s,m)=>s+(+m.amount),0);
   const ads=CA.filter(r=>ins(r.day)),pub=ads.reduce((s,r)=>s+(+r.spend||0),0);
   const ap={};APPS.forEach(([k])=>ap[k]=L.filter(l=>apOf(l)===k).reduce((s,l)=>s+apCom(l,k),0));const apT=Object.values(ap).reduce((s,v)=>s+v,0);
-  const rc=L.reduce((s,l)=>s+rCost(l),0),rcMiss=L.filter(l=>l.etape==="gagne"&&!(CL[l.id]&&CL[l.id].partner_cost!=null)).length;const benef=brut-fees-refA-refF-pub-rc-apT-exp,bp=Math.max(0,benef);
+  const rc=L.reduce((s,l)=>s+rCost(l),0),rcMiss=L.filter(l=>l.etape==="gagne"&&rKnown(l)==null).length;const benef=brut-fees-refA-refF-pub-rc-apT-exp,bp=Math.max(0,benef);
   const mv=+CR.media_value||0,media=CR.media_type==="benef"?bp*mv/100:CR.media_type==="pct"?pub*mv/100:CR.media_type==="mois"?mv*new Set(ads.filter(r=>+r.spend>0).map(r=>r.day.slice(0,7))).size:mv*L.filter(l=>fromAds(l)&&(+l.recu||0)>0).length;
   const pt={};PARTS.forEach(([k])=>pt[k]=bp*(+CR[k+"_pct"]||0)/100);const ptT=Object.values(pt).reduce((s,v)=>s+v,0);
   return{L,paid,brut,fees,refA,refF,exp,pub,rc,rcMiss,media,ap,pt,apT,ptT,benef,net:benef-media-ptT,nref:ref.length}};
@@ -809,7 +816,7 @@ const compta=async()=>{if(!owner())return;if(!CR||Date.now()-CLOADED>60e3)await 
     return`<tr><td><a href="#compta" data-open="${esc(l.id)}"><b>${esc(l.prenom||"Sans prénom")}</b></a> <span class="mu">${esc(l.ref||"")}</span></td><td class="dt">${esc(fr(ldate(l)))}</td><td class="n">${eur2(l.recu)}${l.prix&&l.recu<l.prix?`<div class="mu" style="font-size:11.5px">sur ${eur2(l.prix)}</div>`:""}</td>
     <td><select data-cm="${l.id}" aria-label="Mode de paiement"><option value=""${cc.pay_method?"":" selected"}>À choisir</option><option value="virement"${cc.pay_method==="virement"?" selected":""}>Virement</option><option value="stripe"${st?" selected":""}>Stripe</option></select></td>
     <td class="n">${st?`<input type="number" min="0" step="0.01" data-cf="${l.id}" value="${cc.stripe_fee??""}" placeholder="${ph(l)}" aria-label="Frais Stripe">`:`<span class="mu">0 €</span>`}</td>
-    <td class="n">${["cours","gagne"].includes(l.etape)?`<input type="number" min="0" step="0.01" data-rc="${l.id}" value="${cc.partner_cost??""}" placeholder="${l.etape==="gagne"?"à remplir":"si récupéré"}" class="${l.etape==="gagne"&&cc.partner_cost==null?"miss":""}" aria-label="Coût de récupération">`:`<span class="mu">—</span>`}</td><td class="n"><b>${eur2((+l.recu||0)-stripeFee(l)-rCost(l))}</b></td></tr>`}).join("")||`<tr><td colspan="7" class="empty">Aucun encaissement sur cette période.</td></tr>`;
+    <td class="n">${["cours","gagne"].includes(l.etape)?`<input type="number" min="0" step="0.01" data-rc="${l.id}" value="${cc.partner_cost??""}" title="${qCost(l)!=null?"Prix donné par le partenaire : "+eur(qCost(l)):""}" placeholder="${qCost(l)!=null?String(qCost(l)):l.etape==="gagne"?"à remplir":"si récupéré"}" class="${l.etape==="gagne"&&rKnown(l)==null?"miss":""}" aria-label="Coût de récupération">`:`<span class="mu">—</span>`}</td><td class="n"><b>${eur2((+l.recu||0)-stripeFee(l)-rCost(l))}</b></td></tr>`}).join("")||`<tr><td colspan="7" class="empty">Aucun encaissement sur cette période.</td></tr>`;
   const ls=D.filter(l=>(+l.recu||0)>0).sort((x,y)=>y.at-x.at);
   if(!$("cr-l").options.length||$("cr-l").dataset.n!==String(ls.length)){$("cr-l").innerHTML=`<option value="">Client…</option>`+ls.map(l=>`<option value="${l.id}">${esc((l.prenom||"Sans prénom")+" · "+(l.ref||""))}</option>`).join("");$("cr-l").dataset.n=ls.length}
   if(!$("cr-d").value)$("cr-d").value=today;if(!$("ce-d").value)$("ce-d").value=today;$("cr-f").placeholder=CR.refund_fee===null?"Frais":"Frais ("+eur2(CR.refund_fee)+")";
@@ -869,13 +876,14 @@ const ownSide=c=>{const R=esc(c.ref),l=leadOf(c.ref),P=esc(plab(PSEL)),also=sent
   return`<div class="osd">${l?`<button class="b sm dark" type="button" data-open="${esc(l.id)}">Ouvrir le dossier</button>`:""}
 <span class="small">Chez <b style="color:var(--ink)">${P}</b>${also.length?` · aussi chez ${also.map(k=>esc(plab(k))).join(", ")}`:" uniquement"}</span></div>
 <label class="f">Statut chez le ${P}<select data-hs="${R}">${HS.map(([k,t])=>`<option value="${k}"${k===c.hs?" selected":""}>${t}</option>`).join("")}</select></label>
+${qForm(R,c,"Son prix")}
 <label class="f">Réponse du ${P}<textarea data-hc="${R}" placeholder="Ce qu'il t'a répondu, par exemple sur WhatsApp">${esc(c.hc)}</textarea></label>
 <span class="small">Tu peux la noter à sa place. Il la verra dans son espace.</span>`};
 const caseHtml=(c,edit,own)=>{const R=esc(c.ref),ph=(c.captures||[]).filter(url);
   const px=+c.prix?eur(c.prix)+(c.pay?" · "+lab(PAY,c.pay):"")+(+c.recu?" · encaissé "+eur(c.recu):""):"";
   const kv=[["Problème",c.prob],["Compte",c.compte],["Sanction depuis",c.depuis],["Appel fait",c.appel],["Usage",c.usage],["Source",c.canal?SRC(c.canal):""],["Prix",px],["Étape",lab(ET,c.etape)],["Reçu le",fr(c.sent_at)]].filter(x=>x[1]);
   return`<article class="cs"><div><h3>${esc(c.prenom||R)}<small>${R}</small><span class="chip">${esc(c.plat)}</span></h3><dl class="kv">${kv.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl>${c.resume?`<p>${esc(c.resume)}</p>`:""}${ph.length?`<div class="pshots">${ph.map(p=>`<img src="${esc(url(p))}" alt="Capture" data-big="${esc(url(p))}">`).join("")}</div>`:""}</div>
-  <div>${own?ownSide(c):edit?`<label class="f">Statut<select data-hs="${R}">${HS.map(([k,t])=>`<option value="${k}"${k===c.hs?" selected":""}>${t}</option>`).join("")}</select></label><label class="f">Réponse<textarea data-hc="${R}" placeholder="Récupérable ? Délai ? Infos manquantes ? Prix ?">${esc(c.hc)}</textarea></label>`:`<span class="small">Réponse du partenaire</span><b>${esc(lab(HS,c.hs))}</b>${c.hc?`<p style="margin:0">« ${esc(c.hc)} »</p>`:`<span class="small">Pas encore de commentaire.</span>`}`}</div></article>`};
+  <div>${own?ownSide(c):edit?`<label class="f">Statut<select data-hs="${R}">${HS.map(([k,t])=>`<option value="${k}"${k===c.hs?" selected":""}>${t}</option>`).join("")}</select></label>${qForm(R,c,"Votre prix")}<span class="small" style="display:block;margin:-4px 0 10px">Quand vous acceptez le dossier, indiquez votre prix et le délai.</span><label class="f">Réponse<textarea data-hc="${R}" placeholder="Récupérable ? Infos manquantes ? Remarques ?">${esc(c.hc)}</textarea></label>`:`<span class="small">Réponse du partenaire</span><b>${esc(lab(HS,c.hs))}</b>${c.hc?`<p style="margin:0">« ${esc(c.hc)} »</p>`:`<span class="small">Pas encore de commentaire.</span>`}`}</div></article>`};
 const partner=async()=>{const pa=isPartner();
   $("pnote").textContent=pa?"Vos dossiers. Pour chacun, indiquez s'il est récupérable, le délai, les informations manquantes et le prix.":"Le partenaire voit le dossier, les captures, la source et le prix, jamais le téléphone ni l'e-mail. Les boutons et la réponse modifiable ne sont visibles que par vous.";
   let cs;
@@ -1055,6 +1063,12 @@ $("drw").addEventListener("dragover",e=>{const z=e.target.closest("#drop");if(z)
 $("drw").addEventListener("dragleave",e=>{const z=e.target.closest("#drop");if(z)z.classList.remove("over")});
 $("drw").addEventListener("drop",e=>{const z=e.target.closest("#drop");if(z){e.preventDefault();addImgs(e.dataTransfer.files)}});
 $("hlist").addEventListener("change",async e=>{
+  const qr=e.target.dataset.hp||e.target.dataset.hd;
+  if(qr&&!PREV){const ow=!isPartner()&&role()==="owner";if(!ow&&!isPartner())return;const c=(ow?OC:PC).find(x=>x.ref===qr);if(!c)return;
+    if(e.target.dataset.hp!==undefined){const v=e.target.value.trim();c.hp=v===""?null:Math.max(0,+v)}else c.hd=e.target.value.trim();
+    const{error}=ow?await sb.rpc("partner_quote_as",{p_code:PSEL,p_ref:c.ref,p_price:c.hp,p_delai:c.hd}):await sb.rpc("partner_quote",{p_ref:c.ref,p_price:c.hp,p_delai:c.hd});if(error)return fail(error);
+    if(ow){const l=leadOf(c.ref);if(l){(PQ[l.id]=PQ[l.id]||{})[PSEL]={lead_id:l.id,partner:PSEL,price:c.hp,delai:c.hd||null}}}
+    return toast(ow?"Prix du "+plab(PSEL)+" enregistré.":"Enregistré.")}
   if(!isPartner()&&!PREV&&role()==="owner"){const ref=e.target.dataset.hs||e.target.dataset.hc;const c=OC.find(x=>x.ref===ref);if(!c)return;const pt=PSEL;
     if(e.target.dataset.hs)c.hs=e.target.value;else c.hc=e.target.value.trim();
     const{error}=await sb.rpc("partner_update_as",{p_code:pt,p_ref:c.ref,p_hs:c.hs,p_hc:c.hc});if(error)return fail(error);
