@@ -255,6 +255,7 @@ button.kpi:hover{border-color:var(--mute)}
 .wf div{display:flex;justify-content:space-between;gap:12px;padding:7px 2px;border-bottom:1px dashed var(--line)}
 .wf div span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap}
 .wf .neg span:last-child{color:var(--ink2)}
+.wf .mid{font-weight:600;background:var(--soft);border-bottom:0;border-radius:6px;padding:8px 8px;margin:4px 0}
 .wf .tot{border-bottom:0;border-top:2px solid var(--ink);margin-top:6px;padding-top:10px;font-weight:700;font-size:16px}
 .wf .tot span:last-child{color:var(--or)}.wf .tot.bad span:last-child{color:var(--hot)}
 .wf .sub2{padding-left:14px;font-size:12.5px;color:var(--mute)}
@@ -504,7 +505,7 @@ dialog h2{font-size:17px;margin-bottom:14px}
         <div class="card"><h3>Le calcul</h3><div class="wf" id="cwf"></div></div>
         <div class="card"><h3>Ce que tu dois <span class="mu" style="font-weight:400;font-size:12px">depuis le début</span></h3><div style="overflow-x:auto"><table class="tbl ct2 st"><thead><tr><th>À qui</th><th class="n">Dû</th><th class="n">Déjà payé</th><th class="n">Reste</th><th></th></tr></thead><tbody id="cowe"></tbody></table></div><div id="cpays"></div></div>
       </div>
-      <div class="card" style="margin-top:16px"><h3>Encaissements</h3><p class="mu cnote">Choisis Virement ou Stripe pour chaque client. Les frais Stripe se calculent tout seuls avec ton taux : tape le montant exact si tu le connais. La colonne Partenaire, c'est ce que tu lui dois pour ce dossier récupéré.</p><div style="overflow-x:auto"><table class="tbl ct2 st cin"><thead><tr><th>Client</th><th>Date</th><th class="n">Encaissé</th><th>Paiement</th><th class="n">Frais Stripe</th><th>Partenaire</th><th class="n">Net</th></tr></thead><tbody id="cin"></tbody></table></div></div>
+      <div class="card" style="margin-top:16px"><h3>Encaissements</h3><p class="mu cnote">Choisis Virement ou Stripe pour chaque client. Les frais Stripe se calculent tout seuls avec ton taux : tape le montant exact si tu le connais.</p><div style="overflow-x:auto"><table class="tbl ct2 st cin"><thead><tr><th>Client</th><th>Date</th><th class="n">Encaissé</th><th>Paiement</th><th class="n">Frais Stripe</th><th class="n">Net</th></tr></thead><tbody id="cin"></tbody></table></div></div>
       <div class="cgrid" style="margin-top:16px">
         <div class="card"><h3>Remboursements</h3><form class="cform" id="crf"><select id="cr-l" aria-label="Client"></select><input id="cr-a" type="number" min="0" step="0.01" placeholder="Montant remboursé" aria-label="Montant remboursé"><input id="cr-f" type="number" min="0" step="0.01" placeholder="Frais" aria-label="Frais du remboursement"><input id="cr-d" type="date" aria-label="Date"><button class="b go" type="submit">Ajouter</button></form><div id="crl"></div></div>
         <div class="card"><h3>Autres frais</h3><form class="cform" id="cef"><input id="ce-l" placeholder="Ex. abonnement, outil" aria-label="Libellé"><input id="ce-a" type="number" min="0" step="0.01" placeholder="Montant" aria-label="Montant"><input id="ce-d" type="date" aria-label="Date"><button class="b go" type="submit">Ajouter</button></form><div id="cel"></div></div>
@@ -756,7 +757,7 @@ const rcv=()=>{const ls=rcList(),ow=owner();
     </article>`}).join("")||`<div class="card empty">Aucune récupération en cours pour l'instant.</div>`};
 // --- Compta (owner seul) ---------------------------------------------------
 let CR=null,CL={},CM=[],CA=[],CLOADED=0;
-const RDEF={ambre_pct:20,ambre_base:"recu",florentin_pct:null,florentin_base:"recu",media_type:"pct",media_value:null,partner_type:"fixe",partner_value:null,stripe_pct:null,stripe_fixed:null,refund_fee:null};
+const RDEF={ambre_pct:20,ambre_base:"recu",florentin_pct:null,florentin_base:"recu",media_type:"benef",media_value:null,p1_pct:null,p2_pct:null,p3_pct:null,stripe_pct:null,stripe_fixed:null,refund_fee:null};
 const eur2=n=>(Math.round((+n||0)*100)/100).toLocaleString("fr-FR",{minimumFractionDigits:0,maximumFractionDigits:2})+" €";
 const num=v=>v===null||v===undefined||v===""?null:+v;
 const cload=async()=>{const[a,b,c,d]=await Promise.all([sb.from("compta_settings").select("*").eq("key","rates"),sb.from("lead_compta").select("*"),sb.from("compta_moves").select("*").order("at",{ascending:false}),sb.from("ad_stats").select("day,spend")]);
@@ -773,20 +774,18 @@ const stripeFee=l=>{const c=CL[l.id]||{};if(c.pay_method!=="stripe")return 0;if(
 const stripeAuto=l=>{const n=l.pay==="moitie"&&l.recu>=l.prix&&l.prix?2:1;return(+l.recu||0)*(+CR.stripe_pct||0)/100+(+CR.stripe_fixed||0)*n};
 const pWho=l=>{const all=[...(l.sent_at&&l.partner?[{partner:l.partner,hs:l.hs}]:[]),...(SH[l.id]||[])];if(!all.length)return null;
   return(all.find(x=>x.hs==="fait")||all.find(x=>x.hs==="cours")||all.find(x=>x.hs==="ok")||all[0]).partner};
-const pDefault=l=>CR.partner_type==="pct"?(+l.prix||0)*(+CR.partner_value||0)/100:(+CR.partner_value||0);
-const pCost=l=>{if(l.etape!=="gagne"||!pWho(l))return 0;const c=CL[l.id];return c&&c.partner_cost!==null&&c.partner_cost!==undefined?+c.partner_cost:pDefault(l)};
 const apCom=(l,k)=>{const pct=+CR[k+"_pct"]||0;if(CR[k+"_base"]==="prix")return["cours","gagne"].includes(l.etape)?(+l.prix||0)*pct/100:0;return(+l.recu||0)*pct/100};
 const ccalc=([a,b])=>{const ins=x=>x>=a&&x<=b;const L=D.filter(l=>ins(ldate(l)));
   const paid=L.filter(l=>(+l.recu||0)>0),brut=paid.reduce((s,l)=>s+(+l.recu||0),0),fees=paid.reduce((s,l)=>s+stripeFee(l),0);
   const ref=CM.filter(m=>m.kind==="refund"&&ins(m.at)),refA=ref.reduce((s,m)=>s+(+m.amount),0),refF=ref.reduce((s,m)=>s+(+m.fee),0);
   const exp=CM.filter(m=>m.kind==="expense"&&ins(m.at)).reduce((s,m)=>s+(+m.amount),0);
   const ads=CA.filter(r=>ins(r.day)),pub=ads.reduce((s,r)=>s+(+r.spend||0),0);
-  const mv=+CR.media_value||0,media=CR.media_type==="pct"?pub*mv/100:CR.media_type==="mois"?mv*new Set(ads.filter(r=>+r.spend>0).map(r=>r.day.slice(0,7))).size:mv*L.filter(l=>fromAds(l)&&(+l.recu||0)>0).length;
-  const ap={};APPS.forEach(([k])=>ap[k]=L.filter(l=>apOf(l)===k).reduce((s,l)=>s+apCom(l,k),0));
-  const pt={};PARTS.forEach(([k])=>pt[k]=L.filter(l=>pWho(l)===k).reduce((s,l)=>s+pCost(l),0));
-  const apT=Object.values(ap).reduce((s,v)=>s+v,0),ptT=Object.values(pt).reduce((s,v)=>s+v,0);
-  return{L,paid,brut,fees,refA,refF,exp,pub,media,ap,pt,apT,ptT,net:brut-fees-refA-refF-pub-media-apT-ptT-exp,nref:ref.length}};
-const cmiss=()=>{const m=[];if(CR.florentin_pct===null)m.push("le pourcentage de Florentin");if(CR.media_value===null)m.push("la rémunération du media buyer");if(CR.partner_value===null)m.push("ce que tu paies aux partenaires");if(CR.stripe_pct===null)m.push("le taux Stripe");if(CR.refund_fee===null)m.push("les frais de remboursement");return m};
+  const ap={};APPS.forEach(([k])=>ap[k]=L.filter(l=>apOf(l)===k).reduce((s,l)=>s+apCom(l,k),0));const apT=Object.values(ap).reduce((s,v)=>s+v,0);
+  const benef=brut-fees-refA-refF-pub-apT-exp,bp=Math.max(0,benef);
+  const mv=+CR.media_value||0,media=CR.media_type==="benef"?bp*mv/100:CR.media_type==="pct"?pub*mv/100:CR.media_type==="mois"?mv*new Set(ads.filter(r=>+r.spend>0).map(r=>r.day.slice(0,7))).size:mv*L.filter(l=>fromAds(l)&&(+l.recu||0)>0).length;
+  const pt={};PARTS.forEach(([k])=>pt[k]=bp*(+CR[k+"_pct"]||0)/100);const ptT=Object.values(pt).reduce((s,v)=>s+v,0);
+  return{L,paid,brut,fees,refA,refF,exp,pub,media,ap,pt,apT,ptT,benef,net:benef-media-ptT,nref:ref.length}};
+const cmiss=()=>{const m=[];if(CR.florentin_pct===null)m.push("le pourcentage de Florentin");if(CR.media_value===null)m.push("la rémunération du media buyer");if(CR.p1_pct===null)m.push("la part du "+plab("p1"));if(CR.stripe_pct===null)m.push("le taux Stripe");return m};
 const compta=async()=>{if(!owner())return;if(!CR||Date.now()-CLOADED>60e3)await cload();if(!CR)return;
   const R=crng($("cper").value),c=ccalc(R),all=ccalc(["0000","9999"]);
   const ms=cmiss();$("cwarn").classList.toggle("hid",!ms.length);$("cwarn").innerHTML=ms.length?`<b>À compléter dans les Réglages en bas :</b> ${esc(ms.join(", "))}. En attendant, ces montants comptent pour 0.`:"";
@@ -794,10 +793,10 @@ const compta=async()=>{if(!owner())return;if(!CR||Date.now()-CLOADED>60e3)await 
   const owes=all.media+all.apT+all.ptT,payd=CM.filter(m=>m.kind==="payout").reduce((s,m)=>s+(+m.amount),0);
   $("ck").innerHTML=k(eur2(c.brut),"Encaissé","",c.paid.length+" client"+(c.paid.length>1?"s":""))+k(eur2(c.pub),"Dépenses pub")+k(eur2(c.media+c.apT+c.ptT),"Commissions")+k(eur2(c.fees+c.refA+c.refF),"Frais et remboursements")+k(eur2(c.net),"Il te reste",c.net<0?"late":"orc")+k(eur2(Math.max(0,owes-payd)),"À verser au total","","tout confondu");
   const row=(l,v,cl)=>`<div class="${cl||"neg"}"><span>${l}</span><span>${v}</span></div>`,neg=v=>v?"− "+eur2(v):"0 €";
-  $("cwf").innerHTML=row("Encaissé",eur2(c.brut),"pos")+row("Frais Stripe",neg(c.fees))+row("Remboursements"+(c.nref?` (${c.nref})`:""),neg(c.refA))+row("Frais de remboursement",neg(c.refF))+row("Publicité Meta et Google",neg(c.pub))+row("Media buyer",neg(c.media))
-    +APPS.map(([k,n])=>row("Commission "+esc(n),neg(c.ap[k]))).join("")+PARTS.filter(([k])=>c.pt[k]).map(([k])=>row(esc(plab(k)),neg(c.pt[k]))).join("")+(c.ptT?"":row("Partenaires",neg(0)))+row("Autres frais",neg(c.exp))
+  $("cwf").innerHTML=row("Encaissé",eur2(c.brut),"pos")+row("Frais Stripe",neg(c.fees))+row("Remboursements"+(c.nref?` (${c.nref})`:""),neg(c.refA))+row("Frais de remboursement",neg(c.refF))+row("Publicité Meta et Google",neg(c.pub))
+    +APPS.map(([k,n])=>row("Commission "+esc(n),neg(c.ap[k]))).join("")+row("Autres frais",neg(c.exp))+`<div class="mid"><span>Bénéfice</span><span>${eur2(c.benef)}</span></div>`+row("Media buyer ("+(+CR.media_value||0).toLocaleString("fr-FR")+" % du bénéfice)",neg(c.media))+PARTS.filter(([k])=>+CR[k+"_pct"]).map(([k])=>row(esc(plab(k))+" ("+(+CR[k+"_pct"]).toLocaleString("fr-FR")+" % du bénéfice)",neg(c.pt[k]))).join("")
     +`<div class="tot${c.net<0?" bad":""}"><span>Il te reste</span><span>${eur2(c.net)}</span></div>`;
-  const payees=[["media","Media buyer",all.media],...APPS.map(([k,n])=>[k,n,all.ap[k]]),...PARTS.map(([k])=>[k,plab(k),all.pt[k]])];
+  const payees=[["media","Media buyer",all.media],...APPS.map(([k,n])=>[k,n,all.ap[k]]),...PARTS.filter(([k])=>+CR[k+"_pct"]||CM.some(m=>m.payee===k)).map(([k])=>[k,plab(k),all.pt[k]])];
   const pd=k=>CM.filter(m=>m.kind==="payout"&&m.payee===k).reduce((s,m)=>s+(+m.amount),0);
   $("cowe").innerHTML=payees.map(([k,n,due])=>{const p=pd(k),r=Math.max(0,due-p);return`<tr><td><b>${esc(n)}</b></td><td class="n">${eur2(due)}</td><td class="n">${eur2(p)}</td><td class="n"><b class="${r?"orc":""}">${eur2(r)}</b></td><td><div class="cpay"><input type="number" min="0" step="0.01" value="${r?Math.round(r*100)/100:""}" placeholder="Montant" aria-label="Montant payé à ${esc(n)}" data-pin="${k}"><button class="b sm" type="button" data-pay="${k}">Payé</button></div></td></tr>`}).join("");
   $("cowe").closest("table").classList.add("cpo");
@@ -808,8 +807,7 @@ const compta=async()=>{if(!owner())return;if(!CR||Date.now()-CLOADED>60e3)await 
     return`<tr><td><a href="#compta" data-open="${esc(l.id)}"><b>${esc(l.prenom||"Sans prénom")}</b></a> <span class="mu">${esc(l.ref||"")}</span></td><td class="dt">${esc(fr(ldate(l)))}</td><td class="n">${eur2(l.recu)}${l.prix&&l.recu<l.prix?`<div class="mu" style="font-size:11.5px">sur ${eur2(l.prix)}</div>`:""}</td>
     <td><select data-cm="${l.id}" aria-label="Mode de paiement"><option value=""${cc.pay_method?"":" selected"}>À choisir</option><option value="virement"${cc.pay_method==="virement"?" selected":""}>Virement</option><option value="stripe"${st?" selected":""}>Stripe</option></select></td>
     <td class="n">${st?`<input type="number" min="0" step="0.01" data-cf="${l.id}" value="${cc.stripe_fee??""}" placeholder="${ph(l)}" aria-label="Frais Stripe">`:`<span class="mu">0 €</span>`}</td>
-    <td>${w&&l.etape==="gagne"?`<span class="mu" style="font-size:12px">${esc(plab(w))}</span><br><input type="number" min="0" step="0.01" data-cp="${l.id}" value="${cc.partner_cost??""}" placeholder="${CR.partner_value===null?"montant ?":eur2(pDefault(l)).replace(" €","")}" aria-label="À payer au partenaire">`:w?`<span class="mu" style="font-size:12px">${esc(plab(w))} · payé au résultat</span>`:`<span class="mu">—</span>`}</td>
-    <td class="n"><b>${eur2((+l.recu||0)-stripeFee(l)-pCost(l))}</b></td></tr>`}).join("")||`<tr><td colspan="7" class="empty">Aucun encaissement sur cette période.</td></tr>`;
+    <td class="n"><b>${eur2((+l.recu||0)-stripeFee(l))}</b></td></tr>`}).join("")||`<tr><td colspan="6" class="empty">Aucun encaissement sur cette période.</td></tr>`;
   const ls=D.filter(l=>(+l.recu||0)>0).sort((x,y)=>y.at-x.at);
   if(!$("cr-l").options.length||$("cr-l").dataset.n!==String(ls.length)){$("cr-l").innerHTML=`<option value="">Client…</option>`+ls.map(l=>`<option value="${l.id}">${esc((l.prenom||"Sans prénom")+" · "+(l.ref||""))}</option>`).join("");$("cr-l").dataset.n=ls.length}
   if(!$("cr-d").value)$("cr-d").value=today;if(!$("ce-d").value)$("ce-d").value=today;$("cr-f").placeholder=CR.refund_fee===null?"Frais":"Frais ("+eur2(CR.refund_fee)+")";
@@ -822,18 +820,17 @@ const compta=async()=>{if(!owner())return;if(!CR||Date.now()-CLOADED>60e3)await 
     const sel=(id,o,v)=>`<select id="cs-${id}">${o.map(([a,b])=>`<option value="${a}"${a===v?" selected":""}>${b}</option>`).join("")}</select>`;
     const base=k=>sel(k+"_base",[["recu","% de l'encaissé"],["prix","% du prix de vente"]],CR[k+"_base"]);
     $("csf").innerHTML=f("ambre_pct","Ambre",CR.ambre_pct,base("ambre"))+f("florentin_pct","Florentin",CR.florentin_pct,base("florentin"))
-      +f("media_value","Media buyer",CR.media_value,sel("media_type",[["pct","% de la dépense pub"],["mois","€ fixe par mois"],["client","€ par client venu des pubs"]],CR.media_type))
-      +f("partner_value","Partenaires, par dossier récupéré",CR.partner_value,sel("partner_type",[["fixe","€ fixe"],["pct","% du prix"]],CR.partner_type))
+      +f("media_value","Media buyer",CR.media_value,sel("media_type",[["benef","% du bénéfice"],["pct","% de la dépense pub"],["mois","€ fixe par mois"],["client","€ par client venu des pubs"]],CR.media_type))
+      +PARTS.map(([k])=>f(k+"_pct",esc(plab(k)),CR[k+"_pct"],"<span class='mu' style='align-self:center;white-space:nowrap'>% du bénéfice</span>")).join("")
       +f("stripe_pct","Stripe, pourcentage",CR.stripe_pct,"<span class='mu' style='align-self:center'>%</span>")+f("stripe_fixed","Stripe, fixe par paiement",CR.stripe_fixed,"<span class='mu' style='align-self:center'>€</span>")
-      +f("refund_fee","Frais par remboursement",CR.refund_fee,"<span class='mu' style='align-self:center'>€</span>")
+      +f("refund_fee","Frais par remboursement (par défaut)",CR.refund_fee??"","<span class='mu' style='align-self:center'>€</span>")
       +`<div class="act"><button class="b go" type="submit">Enregistrer les réglages</button></div>`;$("csf").dataset.on=1}};
 const csave=async(fn,msg)=>{const{error}=await fn;if(error)return fail(error);CLOADED=0;await compta();if(msg)toast(msg)};
 const lcUp=(id,patch)=>{CL[id]=Object.assign(CL[id]||{lead_id:id},patch);return sb.from("lead_compta").upsert(Object.assign({lead_id:id,updated_at:new Date().toISOString()},patch))};
 $("cper").addEventListener("change",()=>compta());
 $("v-cpt").addEventListener("change",e=>{const t=e.target;
   if(t.dataset.cm!==undefined)return csave(lcUp(t.dataset.cm,{pay_method:t.value||null}),"Mode de paiement enregistré.");
-  if(t.dataset.cf!==undefined)return csave(lcUp(t.dataset.cf,{stripe_fee:num(t.value)}),"Frais Stripe enregistrés.");
-  if(t.dataset.cp!==undefined)return csave(lcUp(t.dataset.cp,{partner_cost:num(t.value)}),"Montant partenaire enregistré.")});
+  if(t.dataset.cf!==undefined)return csave(lcUp(t.dataset.cf,{stripe_fee:num(t.value)}),"Frais Stripe enregistrés.")});
 $("v-cpt").addEventListener("click",async e=>{const p=e.target.closest("[data-pay]");if(p){const k=p.dataset.pay,v=num(document.querySelector(`[data-pin="${k}"]`).value);if(!v||v<=0)return toast("Indique le montant payé.");
     return csave(sb.from("compta_moves").insert({kind:"payout",payee:k,amount:v,at:today}),"Paiement de "+eur2(v)+" enregistré.")}
   const d=e.target.closest("[data-del]");if(d){if(!confirm("Supprimer cette ligne ?"))return;return csave(sb.from("compta_moves").delete().eq("id",d.dataset.del),"Supprimé.")}});
@@ -842,7 +839,7 @@ $("crf").addEventListener("submit",e=>{e.preventDefault();const a=num($("cr-a").
 $("cef").addEventListener("submit",e=>{e.preventDefault();const a=num($("ce-a").value);if(!a||!$("ce-l").value.trim())return toast("Indique le libellé et le montant.");
   csave(sb.from("compta_moves").insert({kind:"expense",label:$("ce-l").value.trim(),amount:a,at:$("ce-d").value||today}),"Frais ajouté.").then(()=>{$("ce-a").value="";$("ce-l").value=""})});
 $("csf").addEventListener("submit",e=>{e.preventDefault();const g=id=>$("cs-"+id);const v={};
-  ["ambre_pct","florentin_pct","media_value","partner_value","stripe_pct","stripe_fixed","refund_fee"].forEach(k=>v[k]=num(g(k).value));["ambre_base","florentin_base","media_type","partner_type"].forEach(k=>v[k]=g(k).value);
+  ["ambre_pct","florentin_pct","media_value","p1_pct","p2_pct","p3_pct","stripe_pct","stripe_fixed","refund_fee"].forEach(k=>v[k]=num(g(k).value));["ambre_base","florentin_base","media_type"].forEach(k=>v[k]=g(k).value);
   $("csf").dataset.on="";csave(sb.from("compta_settings").upsert({key:"rates",value:Object.assign({},CR,v),updated_at:new Date().toISOString()}),"Réglages enregistrés.")});
 
 const pipe=()=>{const b=base();const cols=ET.filter(e=>e[0]!=="perdu");
