@@ -238,7 +238,7 @@ button.kpi:hover{border-color:var(--mute)}
 .cs p{margin:10px 0 0;white-space:pre-wrap}
 .kv{display:grid;grid-template-columns:9em minmax(0,1fr);gap:5px 12px;font-size:13.5px;margin:12px 0 0}
 .kv dt{color:var(--mute)}.kv dd{margin:0;overflow-wrap:anywhere}
-.osd{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:12px}.psend{margin-bottom:14px}.psend h3{margin:0 0 10px}.psr{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}.psr select{flex:1 1 260px;min-width:0}
+.osd{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:12px}
 .pshots{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.pshots img{width:84px;aspect-ratio:3/4;object-fit:cover;border-radius:8px;border:2px solid var(--or);cursor:zoom-in;background:var(--soft)}
 .pts{display:flex;flex-wrap:wrap;gap:8px}.pts label{display:flex;align-items:center;gap:8px;min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:8px;font-size:13px;font-weight:500;cursor:pointer}.pts label:has(:checked){border-color:var(--ink)}.pts input{width:16px;height:16px;margin:0;accent-color:#ff6a13}
 label.f{display:grid;gap:5px;font-size:12.5px;color:var(--mute);font-weight:500}
@@ -682,8 +682,6 @@ const ownSide=c=>{const R=esc(c.ref),l=leadOf(c.ref),P=esc(plab(PSEL)),also=sent
 <label class="f">Statut chez le ${P}<select data-hs="${R}">${HS.map(([k,t])=>`<option value="${k}"${k===c.hs?" selected":""}>${t}</option>`).join("")}</select></label>
 <label class="f">Réponse du ${P}<textarea data-hc="${R}" placeholder="Ce qu'il t'a répondu, par exemple sur WhatsApp">${esc(c.hc)}</textarea></label>
 <span class="small">Tu peux la noter à sa place. Il la verra dans son espace.</span>`};
-const sendBox=()=>{const P=esc(plab(PSEL)),ok=D.filter(l=>!["perdu","gagne"].includes(l.etape)&&!sentTo(l).includes(PSEL)).sort((a,b)=>b.at-a.at);
-  return`<div class="card psend"><h3>Envoyer un dossier au ${P}</h3><div class="psr"><select id="ps-l" aria-label="Lead à envoyer">${ok.length?`<option value="">Choisis un lead…</option>`+ok.map(l=>{const o=sentTo(l);return`<option value="${esc(l.id)}">${esc([l.prenom||"Sans prénom",l.plat,l.ref].filter(Boolean).join(" · "))}${o.length?" (déjà chez "+o.map(plab).join(", ")+")":""}</option>`}).join(""):`<option value="">Aucun lead à envoyer</option>`}</select><button class="b dark" id="ps-go" type="button" disabled>Envoyer au ${P}</button></div><span class="small">Il verra le dossier, sauf le téléphone et l'e-mail.</span></div>`};
 const caseHtml=(c,edit,own)=>{const R=esc(c.ref),ph=(c.captures||[]).filter(url);
   const px=+c.prix?eur(c.prix)+(c.pay?" · "+lab(PAY,c.pay):"")+(+c.recu?" · encaissé "+eur(c.recu):""):"";
   const kv=[["Problème",c.prob],["Compte",c.compte],["Sanction depuis",c.depuis],["Appel fait",c.appel],["Usage",c.usage],["Source",c.canal?SRC(c.canal):""],["Prix",px],["Étape",lab(ET,c.etape)],["Reçu le",fr(c.sent_at)]].filter(x=>x[1]);
@@ -693,9 +691,9 @@ const partner=async()=>{const pa=isPartner();
   $("pnote").textContent=pa?"Vos dossiers. Pour chacun, indiquez s'il est récupérable, le délai, les informations manquantes et le prix.":"Le partenaire voit le dossier, les captures, la source et le prix, jamais le téléphone ni l'e-mail. Les boutons et la réponse modifiable ne sont visibles que par vous.";
   let cs;
   if(pa)cs=PC;
-  else{const cnt=k=>D.filter(l=>l.etape!=="perdu"&&(l.sent_at&&l.partner===k)||(SH[l.id]||[]).some(s=>s.partner===k)).length;$("ptabs").innerHTML=PARTS.map(([k,n])=>`<button class="fc${PSEL===k?" on":""}" type="button" data-pt="${k}">${n}<b>${cnt(k)}</b></button>`).join("");const{data:pcs,error:pe}=await sb.rpc("partner_cases_as",{p_code:PSEL});if(pe)return fail(pe);cs=pcs||[];OC=cs;await signAll(cs.flatMap(c=>c.captures||[]));}
+  else{const cnt=k=>D.filter(l=>l.etape!=="perdu"&&((l.sent_at&&l.partner===k)||(SH[l.id]||[]).some(s=>s.partner===k))).length;$("ptabs").innerHTML=PARTS.map(([k,n])=>`<button class="fc${PSEL===k?" on":""}" type="button" data-pt="${k}">${n}<b>${cnt(k)}</b></button>`).join("");const{data:pcs,error:pe}=await sb.rpc("partner_cases_as",{p_code:PSEL});if(pe)return fail(pe);cs=pcs||[];OC=cs;await signAll(cs.flatMap(c=>c.captures||[]));}
   const own=!pa&&role()==="owner";
-  $("hlist").innerHTML=(own?sendBox():"")+(cs.map(c=>caseHtml(c,pa,own)).join("")||'<div class="card empty">Aucun dossier pour le moment.</div>');
+  $("hlist").innerHTML=(cs.map(c=>caseHtml(c,pa,own)).join("")||'<div class="card empty">Aucun dossier pour le moment.</div>');
   if(PREV)$("hlist").querySelectorAll("select,textarea,input").forEach(x=>x.disabled=true)};
 
 // --- Fiche -----------------------------------------------------------------
@@ -854,11 +852,7 @@ $("nlf").addEventListener("submit",async e=>{e.preventDefault();const v=id=>$(id
   const{data,error}=await sb.from("leads").insert(row).select().single();b.disabled=false;
   if(error){err("Enregistrement impossible : "+error.message);return}
   D.unshift(norm(data));$("nl").close();all();openL(data.id);toast("Lead ajouté ("+data.ref+").")});
-$("hlist").addEventListener("click",async e=>{const i=e.target.closest("[data-big]");if(i){$("zimg").src=i.dataset.big;$("zoom").showModal();return}
-  if(e.target.id!=="ps-go")return;const l=D.find(x=>x.id===$("ps-l").value),pt=PSEL;if(!l)return;e.target.disabled=true;
-  if(!l.sent_at){const early=["nouveau","contacte","discussion"].includes(l.etape);if(!await put(l,{partner:pt,sent_at:new Date().toISOString(),hs:"analyse",...(early?{etape:"partenaire",rd:""}:{})},"dossier envoyé"))return partner()}
-  else{const{data:sh,error}=await sb.from("partner_shares").insert({lead_id:l.id,partner:pt}).select().single();if(error){e.target.disabled=false;return fail(error)}(SH[l.id]=SH[l.id]||[]).push(sh);log(l,"dossier envoyé aussi au "+plab(pt));all()}
-  await partner();toast("Dossier de "+(l.prenom||l.ref)+" envoyé au "+plab(pt)+".")});
+$("hlist").addEventListener("click",async e=>{const i=e.target.closest("[data-big]");if(i){$("zimg").src=i.dataset.big;$("zoom").showModal()}});
 
 const shrink=f=>new Promise((ok,ko)=>{const r=new FileReader();r.onerror=ko;r.onload=()=>{const im=new Image();im.onerror=ko;im.onload=()=>{const k=Math.min(1,1400/Math.max(im.width,im.height));const c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);c.toBlob(b=>b?ok(b):ko(new Error("image illisible")),"image/jpeg",.8)};im.src=r.result};r.readAsDataURL(f)});
 const addImgs=async files=>{const l=cl();if(!l)return;const fs=[...files].filter(f=>f.type.startsWith("image/")).slice(0,6);if(!fs.length)return;toast("Envoi de la capture…");
@@ -871,7 +865,7 @@ document.addEventListener("paste",e=>{if(!cur)return;const fs=[...(e.clipboardDa
 $("drw").addEventListener("dragover",e=>{const z=e.target.closest("#drop");if(z){e.preventDefault();z.classList.add("over")}});
 $("drw").addEventListener("dragleave",e=>{const z=e.target.closest("#drop");if(z)z.classList.remove("over")});
 $("drw").addEventListener("drop",e=>{const z=e.target.closest("#drop");if(z){e.preventDefault();addImgs(e.dataTransfer.files)}});
-$("hlist").addEventListener("change",async e=>{if(e.target.id==="ps-l"){$("ps-go").disabled=!e.target.value;return}
+$("hlist").addEventListener("change",async e=>{
   if(!isPartner()&&!PREV&&role()==="owner"){const ref=e.target.dataset.hs||e.target.dataset.hc;const c=OC.find(x=>x.ref===ref);if(!c)return;const pt=PSEL;
     if(e.target.dataset.hs)c.hs=e.target.value;else c.hc=e.target.value.trim();
     const{error}=await sb.rpc("partner_update_as",{p_code:pt,p_ref:c.ref,p_hs:c.hs,p_hc:c.hc});if(error)return fail(error);
