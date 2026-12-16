@@ -693,7 +693,7 @@ const partner=async()=>{const pa=isPartner();
   $("pnote").textContent=pa?"Vos dossiers. Pour chacun, indiquez s'il est récupérable, le délai, les informations manquantes et le prix.":"Le partenaire voit le dossier, les captures, la source et le prix, jamais le téléphone ni l'e-mail. Les boutons et la réponse modifiable ne sont visibles que par vous.";
   let cs;
   if(pa)cs=PC;
-  else{const cnt=k=>D.filter(l=>(l.sent_at&&l.partner===k)||(SH[l.id]||[]).some(s=>s.partner===k)).length;$("ptabs").innerHTML=PARTS.map(([k,n])=>`<button class="fc${PSEL===k?" on":""}" type="button" data-pt="${k}">${n}<b>${cnt(k)}</b></button>`).join("");const{data:pcs,error:pe}=await sb.rpc("partner_cases_as",{p_code:PSEL});if(pe)return fail(pe);cs=pcs||[];OC=cs;await signAll(cs.flatMap(c=>c.captures||[]));}
+  else{const cnt=k=>D.filter(l=>l.etape!=="perdu"&&(l.sent_at&&l.partner===k)||(SH[l.id]||[]).some(s=>s.partner===k)).length;$("ptabs").innerHTML=PARTS.map(([k,n])=>`<button class="fc${PSEL===k?" on":""}" type="button" data-pt="${k}">${n}<b>${cnt(k)}</b></button>`).join("");const{data:pcs,error:pe}=await sb.rpc("partner_cases_as",{p_code:PSEL});if(pe)return fail(pe);cs=pcs||[];OC=cs;await signAll(cs.flatMap(c=>c.captures||[]));}
   const own=!pa&&role()==="owner";
   $("hlist").innerHTML=(own?sendBox():"")+(cs.map(c=>caseHtml(c,pa,own)).join("")||'<div class="card empty">Aucun dossier pour le moment.</div>');
   if(PREV)$("hlist").querySelectorAll("select,textarea,input").forEach(x=>x.disabled=true)};
