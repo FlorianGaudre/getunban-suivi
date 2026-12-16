@@ -666,12 +666,13 @@ const nxt=l=>{
 
 const acts=l=>{const B=(r,t,c)=>`<button class="b ${c||""}" type="button" data-r="${r}">${t}</button>`;
   if(l.etape==="nouveau")return B("premier","Premier message envoyé","go");
-  if(REL.includes(l.etape)){if(l.etape==="offre")return B("accepte",before(l)?`Il accepte, ${eur(Math.max(0,before(l)-(+l.recu||0)))} reçus`:"Il accepte","go")+B("relance","Relance faite")+B("repondu","Il a répondu")+B("perdu","Perdu","ghost");
+  if(REL.includes(l.etape)){if(l.etape==="offre")return B("accepte",accLab(l),"go")+B("relance","Relance faite")+B("repondu","Il a répondu")+B("perdu","Perdu","ghost");
     return B("relance","Relance faite","go")+B("repondu","Il a répondu")+B("perdu","Perdu","ghost")}
   if(l.etape==="partenaire"&&hsx(l)==="ok")return B("offre","Offre envoyée","go")+B("perdu","Perdu","ghost");
   if(l.etape==="partenaire"&&hsx(l)==="ko")return B("ko","Client prévenu","go");
   if(l.etape==="gagne"&&reste(l))return B("solde",`Solde reçu, ${eur(reste(l))}`,"go");
   return""};
+const accLab=l=>{const d=Math.max(0,before(l)-(+l.recu||0));return!before(l)?"Il accepte":d?`Il accepte, ${eur(d)} reçus`:"Il accepte, déjà payé"};
 const quick=l=>{const m=acts(l).match(/data-r="(\w+)">([^<]+)</);return m&&m[1]!=="perdu"&&m[1]!=="accepte"?{r:m[1],t:m[2]}:null};
 
 // --- Vues -----------------------------------------------------------------
@@ -898,7 +899,7 @@ const card=l=>{const B=(r,t,c)=>`<button class="b ${c||""}" type="button" data-r
   if(l.etape==="nouveau"){t="Envoyer le premier message";s="Reçu "+ago(l.at);cls=(Date.now()-l.at)/6e4>=5?"late":"new";b=B("premier","Premier message envoyé","go")}
   else if(REL.includes(l.etape)){const n=Math.min(l.rn+1,GAP.length);
     dots=`<span class="dots" title="Relance ${n} sur ${GAP.length}">${GAP.map((_,i)=>`<i class="${i<l.rn?"on":""}"></i>`).join("")}</span>`;
-    if(l.etape==="offre"){t=`Relancer sur l'offre (${n} sur ${GAP.length})`;b=B("accepte",before(l)?`Il accepte, ${eur(Math.max(0,before(l)-(+l.recu||0)))} reçus`:"Il accepte","go")+B("relance","Relance faite")+B("repondu","Il a répondu")}
+    if(l.etape==="offre"){t=`Relancer sur l'offre (${n} sur ${GAP.length})`;b=B("accepte",accLab(l),"go")+B("relance","Relance faite")+B("repondu","Il a répondu")}
     else{t=`Relance ${n} sur ${GAP.length}`;b=B("relance","Relance faite","go")+B("repondu","Il a répondu")+(l.sent_at?"":B("todossier","Envoyer au partenaire"))}
     s=due;if(l.rd&&l.rd<today)cls="late"}
   else if(l.etape==="partenaire"){
