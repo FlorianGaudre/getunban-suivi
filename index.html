@@ -64,7 +64,7 @@ textarea{width:100%;min-height:80px;resize:vertical;line-height:1.5}
 .nv:hover{background:var(--soft)}
 .nv.on{background:var(--soft);color:var(--ink)}
 .nv .ct{margin-left:auto;font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
-.nv .rdot{margin-left:auto;background:#e5484d;color:#fff;border-radius:10px;padding:0 7px;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}.nv .rdot:not(.hid)+.ct{margin-left:6px}.tabbar a i.rd{background:#e5484d}.nv .ct.hotc{background:var(--or);color:#fff;border-radius:10px;padding:0 7px;font-weight:600}
+.nv .rdot{margin-left:auto;background:#e5484d;color:#fff;border-radius:10px;padding:0 7px;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}.nv .rdot:not(.hid)+.ct{margin-left:6px}.tabbar a i.rd{background:#e5484d}.pgr{display:inline-block;margin:0 0 0 8px;background:#e5484d;color:#fff;border-radius:10px;padding:1px 8px;font-size:13px;font-weight:600;vertical-align:middle}#pnbtn{margin-left:10px;vertical-align:middle}.rnew{background:#e5484d;color:#fff;border-radius:10px;padding:1px 8px;font-size:11.5px;font-weight:600;margin-left:8px;white-space:nowrap}.thr{display:grid;gap:8px;margin-top:12px;border-top:1px solid var(--line);padding-top:12px}.msg{max-width:88%;justify-self:start;background:var(--bg,#f4f4f4);border:1px solid var(--line);border-radius:12px;padding:7px 10px}.msg.me{justify-self:end;background:#141414;color:#fff;border-color:#141414}.msg p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}.msg span{display:block;font-size:11px;opacity:.65;margin-top:3px}.msend{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end}.msend textarea{min-height:44px;resize:vertical}.nv .ct.hotc{background:var(--or);color:#fff;border-radius:10px;padding:0 7px;font-weight:600}
 .side .grp{font-size:11.5px;color:var(--mute);font-weight:500;padding:14px 9px 4px;text-transform:uppercase;letter-spacing:.04em}
 .side .me{margin-top:auto;border-top:1px solid var(--line);padding:12px 4px 0;display:grid;gap:8px}
 .me .u{display:flex;align-items:center;gap:9px;font-weight:600}
@@ -535,7 +535,7 @@ dialog h2{font-size:17px;margin-bottom:14px}
     </main>
 
     <main class="page hid" id="v-pa">
-      <div class="ph"><h1 id="pah">Partenaires</h1><span class="sub" id="pnote"></span></div><div class="chips" id="ptabs" style="margin-bottom:16px"></div>
+      <div class="ph"><h1 id="pah">Partenaires</h1><span class="rdot pgr hid" id="pr-cnt"></span><button class="b ghost sm hid" id="pnbtn" type="button"><svg class="ic"><use href="#i-bell"/></svg>Activer les notifications</button><span class="sub" id="pnote"></span></div><div class="chips" id="ptabs" style="margin-bottom:16px"></div>
       <div class="cases" id="hlist"></div>
     </main>
 
@@ -872,16 +872,17 @@ let PLAST=null,PSEEN=(()=>{try{return JSON.parse(localStorage.gu_pseen||"null")}
 const pDot=()=>{const u=new Set();if(PLAST&&PSEEN)for(const k in PLAST)if(PLAST[k]!==PSEEN[k])u.add(k.slice(1,37));const n=u.size;[$("r-pa"),$("mr-pa")].forEach(e=>{e.textContent=n||"";e.classList.toggle("hid",!n)})};
 const pSeen=()=>{if(!PLAST)return;PSEEN=PLAST;try{localStorage.gu_pseen=JSON.stringify(PSEEN)}catch(_){}pDot()};
 const nCheck=async()=>{if(role()!=="owner"||PREV)return;
-  const[a,c,ci]=await Promise.all([sb.from("leads").select("id,prenom,plat,hs,hc,updated_by"),sb.from("partner_quotes").select("lead_id,partner,price,delai"),sb.from("captures").select("id,lead_id").eq("src","client")]);if(a.error||c.error)return;const cc=new Set((ci.data||[]).map(x=>x.id));let cnew=0;
+  const[a,c,ci,pmq]=await Promise.all([sb.from("leads").select("id,prenom,plat,hs,hc,updated_by"),sb.from("partner_quotes").select("lead_id,partner,price,delai"),sb.from("captures").select("id,lead_id").eq("src","client"),sb.from("partner_msgs").select("id,lead_id,partner,body").eq("from_owner",false)]);if(a.error||c.error)return;const pmr=pmq.error?null:(pmq.data||[]);const cc=new Set((ci.data||[]).map(x=>x.id));let cnew=0;
   const m={},q={};(a.data||[]).forEach(l=>m[l.id]={n:l.prenom||"Sans prénom",p:l.plat||"",hs:l.hs||"",r:(l.hs||"")+"|"+(l.hc||""),by:l.updated_by});(c.data||[]).forEach(x=>q[x.lead_id+x.partner]={id:x.lead_id,v:x.price+"|"+(x.delai||""),price:x.price,delai:x.delai});
   if(NS){const me=ME&&ME.id;
     for(const id in m){const o=NS.m[id],l=m[id];
       if(!o){if(!MINE.has(id))nShow("Nouveau lead",l.n+(l.p?" · "+l.p:""),id)}
       else if(o.r!==l.r&&l.by&&l.by!==me&&l.hs)nShow("Le partenaire a répondu",l.n+" : "+lab(HS,l.hs),id)}
     for(const k in q){const o=NS.q[k],x=q[k];if((!o||o.v!==x.v)&&OWNQ[k]!==x.v&&(x.price!=null||x.delai)){const l=m[x.id];nShow("Prix du partenaire",(l?l.n+" : ":"")+[x.price!=null?eur(x.price):"",x.delai||""].filter(Boolean).join(", "),x.id)}}
+    if(NS.pm&&pmr)pmr.forEach(x=>{if(!NS.pm.has(x.id)){const l=m[x.lead_id];nShow("Message du "+plab(x.partner),(l?l.n+" : ":"")+x.body.slice(0,80),x.lead_id)}});
     if(NS.c&&!ci.error){const g={};(ci.data||[]).forEach(x=>{if(!NS.c.has(x.id))g[x.lead_id]=(g[x.lead_id]||0)+1});for(const id in g){cnew++;const l=m[id];nShow("Captures reçues",(l?l.n+", ":"")+g[id]+" image"+(g[id]>1?"s":""),id)}}}
-  const S={};for(const id in m)if(m[id].hs&&m[id].by&&m[id].by!==(ME&&ME.id))S["h"+id]=m[id].r;for(const k in q)if(OWNQ[k]!==q[k].v&&(q[k].price!=null||q[k].delai))S["q"+k]=q[k].v;PLAST=S;if(!PSEEN)pSeen();else if(V==="pa"&&!document.hidden)pSeen();else pDot();
-  NS={m,q,c:ci.error?NS&&NS.c:cc};if(cnew&&!cur)refresh();if(NEV.length)beep();if(NEV.length&&!document.hidden)toast(NEV.length>1?NEV.length+" nouveautés. "+NEV.join(" · "):NEV[0]);NEV=[]};
+  const S={};for(const id in m)if(m[id].hs&&m[id].by&&m[id].by!==(ME&&ME.id))S["h"+id]=m[id].r;for(const k in q)if(OWNQ[k]!==q[k].v&&(q[k].price!=null||q[k].delai))S["q"+k]=q[k].v;if(pmr)pmr.forEach(x=>{const k="m"+x.lead_id+x.partner;S[k]=(S[k]||0)+1});PLAST=S;if(!PSEEN)pSeen();else if(V==="pa"&&!document.hidden)pSeen();else pDot();
+  NS={m,q,c:ci.error?NS&&NS.c:cc,pm:pmr?new Set(pmr.map(x=>x.id)):NS&&NS.pm};if(cnew&&!cur)refresh();if(NEV.length)beep();if(NEV.length&&!document.hidden)toast(NEV.length>1?NEV.length+" nouveautés. "+NEV.join(" · "):NEV[0]);NEV=[]};
 let VSIG=null;const vsig=s=>{let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return h};
 const chkVer=async()=>{try{const r=await fetch(location.pathname+"?nv="+Date.now(),{cache:"no-store"});if(!r.ok)return;const s=vsig(await r.text());if(VSIG===null)VSIG=s;else if(s!==VSIG)$("newv").classList.add("on")}catch(_){}};
 $("newv-b").addEventListener("click",()=>location.replace(location.pathname+"?nv="+Date.now()+location.hash));
@@ -932,18 +933,26 @@ let OC=[];
 const leadOf=ref=>D.find(l=>l.ref===ref);
 const sentTo=l=>l?[...(l.sent_at&&l.partner?[l.partner]:[]),...(SH[l.id]||[]).map(s=>s.partner)]:[];
 const stB=(R,hs,lb)=>`<div class="f">${lb}<div class="hsb" role="group" aria-label="${lb}">${HS.filter(x=>x[0]!=="analyse").map(([k,t])=>`<button type="button" data-hsv="${k}" data-hsr="${R}" class="${k===hs?"on":""}" aria-pressed="${k===hs}">${t}</button>`).join("")}</div><select data-hs="${R}" class="hid" tabindex="-1" aria-hidden="true">${HS.map(([k,t])=>`<option value="${k}"${k===hs?" selected":""}>${t}</option>`).join("")}</select></div>`;
+const hmm=t=>{try{return new Date(t).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})}catch(_){return""}};
+const thr=(R,ms,pa)=>`<div class="thr"><span class="small">Messages</span>${(ms||[]).map(m=>`<div class="msg${m.o!==pa?" me":""}"><p>${esc(m.b)}</p><span>${m.o?(pa?"GetUnban":"Vous"):(pa?"Vous":esc(plab(PSEL)))} · ${fr(m.t)} à ${hmm(m.t)}</span></div>`).join("")||`<span class="small">Aucun message pour l'instant.</span>`}<div class="msend"><textarea data-msg="${R}" rows="2" maxlength="2000" placeholder="${pa?"Écrire à GetUnban":"Écrire au partenaire"}"></textarea><button class="b sm dark" type="button" data-msgs="${R}">Envoyer</button></div></div>`;
+const PSK="gu_pseenp";let PSN=(()=>{try{return JSON.parse(localStorage[PSK]||"null")}catch(_){return null}})();
+const pSig=c=>({m:(c.msgs||[]).filter(m=>m.o).length,c:(c.captures||[]).length});
+const pFlag=c=>{if(PREV||!PSN)return"";const s=PSN[c.ref],g=pSig(c);if(!s)return"Nouveau dossier";if(g.m>s.m)return"Nouveau message";if(g.c>s.c)return"Nouvelles captures";return""};
+const pSave=()=>{try{localStorage[PSK]=JSON.stringify(PSN)}catch(_){}};
+const pCount=()=>{const n=PREV?0:(PC||[]).filter(c=>pFlag(c)).length,e=$("pr-cnt");e.textContent=n||"";e.classList.toggle("hid",!n||!isPartner());document.title=(n?"("+n+") ":"")+TITLE};
 const ownSide=c=>{const R=esc(c.ref),l=leadOf(c.ref),P=esc(plab(PSEL)),also=sentTo(l).filter(k=>k!==PSEL);
   return`<div class="osd">${l?`<button class="b sm dark" type="button" data-open="${esc(l.id)}">Ouvrir le dossier</button>`:""}
 <span class="small">Chez <b style="color:var(--ink)">${P}</b>${also.length?` · aussi chez ${also.map(k=>esc(plab(k))).join(", ")}`:" uniquement"}</span></div>
 ${stB(R,c.hs,"Statut chez le "+P)}
 <div class="qw">${qForm(R,c,"Son prix")}</div>
 <label class="f">Réponse du ${P}<textarea data-hc="${R}" placeholder="Ce qu'il t'a répondu, par exemple sur WhatsApp">${esc(c.hc)}</textarea></label>
-<span class="small">Tu peux la noter à sa place. Il la verra dans son espace.</span>`};
+<span class="small">Tu peux la noter à sa place. Il la verra dans son espace.</span>${thr(R,c.msgs,false)}`};
 const caseHtml=(c,edit,own)=>{const R=esc(c.ref),ph=(c.captures||[]).filter(url);
   const px=+c.prix?eur(c.prix)+(c.pay?" · "+lab(PAY,c.pay):"")+(+c.recu?" · encaissé "+eur(c.recu):""):"";
   const kv=[["Problème",c.prob],["Compte",c.compte],["Sanction depuis",c.depuis],["Appel fait",c.appel],["Usage",c.usage],["Source",c.canal?SRC(c.canal):""],["Prix",px],["Étape",lab(ET,c.etape)],["Reçu le",fr(c.sent_at)]].filter(x=>x[1]&&!(edit&&["Appel fait","Usage"].includes(x[0])));
-  return`<article class="cs"><div><h3>${esc(c.prenom||R)}<small>${R}</small><span class="chip">${esc(c.plat)}</span></h3><dl class="kv">${kv.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl>${c.resume?`<p>${esc(c.resume)}</p>`:""}${ph.length?`<div class="pshots">${ph.map(p=>`<img src="${esc(url(p))}" alt="Capture" data-big="${esc(url(p))}">`).join("")}</div>`:""}</div>
-  <div data-st="${esc(c.hs||"analyse")}">${own?ownSide(c):edit?`${stB(R,c.hs,"Votre réponse")}<div class="qw">${qForm(R,c,"Votre prix")}<span class="small qhint">Indiquez votre prix et le délai.</span></div><label class="f">Réponse<textarea data-hc="${R}" placeholder="Récupérable ? Infos manquantes ? Remarques ?">${esc(c.hc)}</textarea></label>`:`<span class="small">Réponse du partenaire</span><b>${esc(lab(HS,c.hs))}</b>${c.hc?`<p style="margin:0">« ${esc(c.hc)} »</p>`:`<span class="small">Pas encore de commentaire.</span>`}`}</div></article>`};
+  const fl=edit?pFlag(c):"";
+  return`<article class="cs" data-ref="${R}"><div><h3>${esc(c.prenom||R)}<small>${R}</small><span class="chip">${esc(c.plat)}</span>${fl?`<span class="rnew">${fl}</span>`:""}</h3><dl class="kv">${kv.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl>${c.resume?`<p>${esc(c.resume)}</p>`:""}${ph.length?`<div class="pshots">${ph.map(p=>`<img src="${esc(url(p))}" alt="Capture" data-big="${esc(url(p))}">`).join("")}</div>`:""}</div>
+  <div data-st="${esc(c.hs||"analyse")}">${own?ownSide(c):edit?`${stB(R,c.hs,"Votre réponse")}<div class="qw">${qForm(R,c,"Votre prix")}<span class="small qhint">Indiquez votre prix et le délai.</span></div><label class="f">Réponse<textarea data-hc="${R}" placeholder="Récupérable ? Infos manquantes ? Remarques ?">${esc(c.hc)}</textarea></label>${thr(R,c.msgs,true)}`:`<span class="small">Réponse du partenaire</span><b>${esc(lab(HS,c.hs))}</b>${c.hc?`<p style="margin:0">« ${esc(c.hc)} »</p>`:`<span class="small">Pas encore de commentaire.</span>`}`}</div></article>`};
 const partner=async()=>{const pa=isPartner();
   $("pnote").textContent=pa?"Vos dossiers. Pour chacun, indiquez s'il est récupérable, le délai, les informations manquantes et le prix.":"Le partenaire voit le dossier, les captures, la source et le prix, jamais le téléphone ni l'e-mail. Les boutons et la réponse modifiable ne sont visibles que par vous.";
   let cs;
@@ -952,7 +961,19 @@ const partner=async()=>{const pa=isPartner();
   const own=!pa&&role()==="owner";
   const td=cs.filter(c=>!c.hs||c.hs==="analyse"),fin=cs.filter(c=>["fait","echec","ko"].includes(c.hs)),mid=cs.filter(c=>!td.includes(c)&&!fin.includes(c)),H=a=>a.map(c=>caseHtml(c,pa,own)).join("");
   $("hlist").innerHTML=((td.length?`<h2 class="pgh">À traiter <b>${td.length}</b></h2>${H(td)}`:"")+(mid.length?`<h2 class="pgh">En cours <b class="g">${mid.length}</b></h2>${H(mid)}`:"")+(fin.length?`<details class="pfin"><summary class="pgh">Terminés <b class="g">${fin.length}</b><span class="small">afficher</span></summary><div class="pfl">${H(fin)}</div></details>`:""))||'<div class="card empty">Aucun dossier pour le moment.</div>';
-  if(PREV)$("hlist").querySelectorAll("select,textarea,input").forEach(x=>x.disabled=true)};
+  if(PREV)$("hlist").querySelectorAll("select,textarea,input,[data-msgs]").forEach(x=>x.disabled=true);
+  if(pa&&!PREV){if(!PSN){PSN={};cs.forEach(c=>PSN[c.ref]=pSig(c));pSave()}pCount();$("pnbtn").classList.toggle("hid",!("Notification" in window)||Notification.permission!=="default")}};
+document.addEventListener("pointerdown",e=>{const a=e.target.closest&&e.target.closest("article.cs[data-ref]");if(!a||!isPartner()||PREV||!PSN)return;const c=(PC||[]).find(x=>x.ref===a.dataset.ref);if(!c||!pFlag(c))return;PSN[c.ref]=pSig(c);pSave();const r=a.querySelector(".rnew");if(r)r.remove();pCount()});
+document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.closest("[data-msgs]");if(!b)return;const R=b.dataset.msgs,ta=b.closest(".thr").querySelector("textarea"),body=(ta.value||"").trim();if(!body)return ta.focus();b.disabled=true;
+  const{error}=isPartner()?await sb.rpc("partner_msg",{p_ref:R,p_body:body}):await sb.rpc("partner_msg_as",{p_code:PSEL,p_ref:R,p_body:body});b.disabled=false;if(error)return fail(error);ta.value="";
+  if(isPartner()){const{data}=await sb.rpc("partner_cases");if(data){PC=data;const c=PC.find(x=>x.ref===R);if(c&&PSN){PSN[R]=pSig(c);pSave()}}}partner();toast("Message envoyé.")});
+const pPoll=async()=>{if(!isPartner()||PREV)return;const{data,error}=await sb.rpc("partner_cases");if(error||!data)return;const old=PC||[],ev=[];
+  data.forEach(c=>{const o=old.find(x=>x.ref===c.ref);if(!o)ev.push(["Nouveau dossier",(c.prenom||c.ref)+" · "+(c.plat||"")]);else{const nm=(c.msgs||[]).filter(m=>m.o),om=(o.msgs||[]).filter(m=>m.o);if(nm.length>om.length)ev.push(["Nouveau message de GetUnban",(c.prenom||c.ref)+" : "+nm[nm.length-1].b.slice(0,80)]);else if((c.captures||[]).length>(o.captures||[]).length)ev.push(["Nouvelles captures",c.prenom||c.ref])}});
+  if(!ev.length)return;PC=data;await signAll(PC.flatMap(c=>c.captures||[]));beep();
+  if(nOn()&&document.hidden)ev.forEach(([a,b])=>{try{new Notification(a,{body:b,tag:"gu-p-"+a+b})}catch(_){}});
+  if(!document.hidden)toast(ev.length>1?ev.length+" nouveautés":ev[0][0]+" : "+ev[0][1]);
+  const typing=[...document.querySelectorAll("#hlist textarea,#hlist input")].some(x=>x===document.activeElement||(x.dataset.msg!==undefined&&x.value));if(typing)pCount();else partner()};
+$("pnbtn").addEventListener("click",async()=>{try{const p=await Notification.requestPermission();$("pnbtn").classList.add("hid");beep();toast(p==="granted"?"Notifications activées.":"Notifications refusées. Vous pouvez les autoriser dans les réglages du navigateur.")}catch(_){}});
 
 // --- Fiche -----------------------------------------------------------------
 const FORM=[["reco","Recommandé par"],["anciennete","Sanction depuis"],["appel","Appel fait"],["usage","Usage"],["budget","Budget"],["utm_campaign","Campagne"],["canal_premier","Première source"]];
@@ -1223,7 +1244,8 @@ const start=async()=>{if(started)return;started=true;
   await refresh();route();
   if(!isPartner()){let t;chan=sb.channel("leads").on("postgres_changes",{event:"*",schema:"public",table:"leads"},()=>{clearTimeout(t);t=setTimeout(()=>{nCheck();if(!cur)refresh()},800)}).subscribe()}
   setInterval(()=>{if(!cur&&!document.querySelector("dialog[open]")&&document.activeElement!==$("q"))refresh()},60000);
-  if(role()==="owner"){nCheck();setInterval(nCheck,30000);nBtn()}};
+  if(role()==="owner"){nCheck();setInterval(nCheck,30000);nBtn()}
+  if(role()==="partner"){setInterval(pPoll,30000)}};
 
 $("f-login").addEventListener("submit",async e=>{e.preventDefault();$("a-err").textContent="";
   const{error}=await sb.auth.signInWithPassword({email:$("a-mail").value.trim(),password:$("a-pass").value});
