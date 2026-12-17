@@ -64,7 +64,7 @@ textarea{width:100%;min-height:80px;resize:vertical;line-height:1.5}
 .nv:hover{background:var(--soft)}
 .nv.on{background:var(--soft);color:var(--ink)}
 .nv .ct{margin-left:auto;font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
-.nv .ct.hotc{background:var(--or);color:#fff;border-radius:10px;padding:0 7px;font-weight:600}
+.nv .rdot{margin-left:auto;background:#e5484d;color:#fff;border-radius:10px;padding:0 7px;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}.nv .rdot:not(.hid)+.ct{margin-left:6px}.tabbar a i.rd{background:#e5484d}.nv .ct.hotc{background:var(--or);color:#fff;border-radius:10px;padding:0 7px;font-weight:600}
 .side .grp{font-size:11.5px;color:var(--mute);font-weight:500;padding:14px 9px 4px;text-transform:uppercase;letter-spacing:.04em}
 .side .me{margin-top:auto;border-top:1px solid var(--line);padding:12px 4px 0;display:grid;gap:8px}
 .me .u{display:flex;align-items:center;gap:9px;font-weight:600}
@@ -461,7 +461,7 @@ dialog h2{font-size:17px;margin-bottom:14px}
       <a class="nv" href="#encours" data-v="rc"><svg class="ic"><use href="#i-clock"/></svg>En cours<span class="ct" id="c-rc"></span></a>
       <div class="grp ow">Pilotage</div>
       <a class="nv ow" href="#chiffres" data-v="chif"><svg class="ic"><use href="#i-chart"/></svg>Chiffres</a>
-      <a class="nv ow" href="#partenaires" data-v="pa"><svg class="ic"><use href="#i-hand"/></svg>Partenaires<span class="ct" id="c-pa"></span></a>
+      <a class="nv ow" href="#partenaires" data-v="pa"><svg class="ic"><use href="#i-hand"/></svg>Partenaires<span class="rdot hid" id="r-pa" aria-label="Nouvelles réponses"></span><span class="ct" id="c-pa"></span></a>
       <a class="nv ow" href="#pubs" data-v="src"><svg class="ic"><use href="#i-ad"/></svg>Pubs</a>
       <a class="nv ow" href="#compta" data-v="cpt"><svg class="ic"><use href="#i-euro"/></svg>Comptabilité</a>
     </nav>
@@ -557,7 +557,7 @@ dialog h2{font-size:17px;margin-bottom:14px}
     <a href="#pipeline" data-v="pipe"><svg class="ic"><use href="#i-board"/></svg>Pipeline</a>
     <a href="#encours" data-v="rc"><svg class="ic"><use href="#i-clock"/></svg>En cours</a>
     <a href="#chiffres" data-v="chif" class="ow"><svg class="ic"><use href="#i-chart"/></svg>Chiffres</a>
-    <a href="#partenaires" data-v="pa" class="ow"><svg class="ic"><use href="#i-hand"/></svg>Partenaire</a>
+    <a href="#partenaires" data-v="pa" class="ow"><svg class="ic"><use href="#i-hand"/></svg>Partenaire<i id="mr-pa" class="hid rd"></i></a>
     <a href="#pubs" data-v="src" class="ow"><svg class="ic"><use href="#i-ad"/></svg>Pubs</a>
     <a href="#compta" data-v="cpt" class="ow"><svg class="ic"><use href="#i-euro"/></svg>Comptabilité</a>
   </nav>
@@ -868,6 +868,9 @@ document.addEventListener("pointerdown",()=>{try{if(!ACX)ACX=new(window.AudioCon
 let NEV=[];const nShow=(title,body,id)=>{NEV.push(title+" : "+body);if(document.hidden){NUN++;document.title="("+NUN+") "+TITLE}
   if(nOn()&&document.hidden)try{const n=new Notification(title,{body,tag:"gu-"+id+"-"+title});n.onclick=()=>{window.focus();n.close();if(D.some(l=>l.id===id))openL(id)}}catch(_){}};
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&NUN){NUN=0;document.title=TITLE}});
+let PLAST=null,PSEEN=(()=>{try{return JSON.parse(localStorage.gu_pseen||"null")}catch(_){return null}})();
+const pDot=()=>{const u=new Set();if(PLAST&&PSEEN)for(const k in PLAST)if(PLAST[k]!==PSEEN[k])u.add(k.slice(1,37));const n=u.size;[$("r-pa"),$("mr-pa")].forEach(e=>{e.textContent=n||"";e.classList.toggle("hid",!n)})};
+const pSeen=()=>{if(!PLAST)return;PSEEN=PLAST;try{localStorage.gu_pseen=JSON.stringify(PSEEN)}catch(_){}pDot()};
 const nCheck=async()=>{if(role()!=="owner"||PREV)return;
   const[a,c,ci]=await Promise.all([sb.from("leads").select("id,prenom,plat,hs,hc,updated_by"),sb.from("partner_quotes").select("lead_id,partner,price,delai"),sb.from("captures").select("id,lead_id").eq("src","client")]);if(a.error||c.error)return;const cc=new Set((ci.data||[]).map(x=>x.id));let cnew=0;
   const m={},q={};(a.data||[]).forEach(l=>m[l.id]={n:l.prenom||"Sans prénom",p:l.plat||"",hs:l.hs||"",r:(l.hs||"")+"|"+(l.hc||""),by:l.updated_by});(c.data||[]).forEach(x=>q[x.lead_id+x.partner]={id:x.lead_id,v:x.price+"|"+(x.delai||""),price:x.price,delai:x.delai});
@@ -877,6 +880,7 @@ const nCheck=async()=>{if(role()!=="owner"||PREV)return;
       else if(o.r!==l.r&&l.by&&l.by!==me&&l.hs)nShow("Le partenaire a répondu",l.n+" : "+lab(HS,l.hs),id)}
     for(const k in q){const o=NS.q[k],x=q[k];if((!o||o.v!==x.v)&&OWNQ[k]!==x.v&&(x.price!=null||x.delai)){const l=m[x.id];nShow("Prix du partenaire",(l?l.n+" : ":"")+[x.price!=null?eur(x.price):"",x.delai||""].filter(Boolean).join(", "),x.id)}}
     if(NS.c&&!ci.error){const g={};(ci.data||[]).forEach(x=>{if(!NS.c.has(x.id))g[x.lead_id]=(g[x.lead_id]||0)+1});for(const id in g){cnew++;const l=m[id];nShow("Captures reçues",(l?l.n+", ":"")+g[id]+" image"+(g[id]>1?"s":""),id)}}}
+  const S={};for(const id in m)if(m[id].hs&&m[id].by&&m[id].by!==(ME&&ME.id))S["h"+id]=m[id].r;for(const k in q)if(OWNQ[k]!==q[k].v&&(q[k].price!=null||q[k].delai))S["q"+k]=q[k].v;PLAST=S;if(!PSEEN)pSeen();else if(V==="pa"&&!document.hidden)pSeen();else pDot();
   NS={m,q,c:ci.error?NS&&NS.c:cc};if(cnew&&!cur)refresh();if(NEV.length)beep();if(NEV.length&&!document.hidden)toast(NEV.length>1?NEV.length+" nouveautés. "+NEV.join(" · "):NEV[0]);NEV=[]};
 let VSIG=null;const vsig=s=>{let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return h};
 const chkVer=async()=>{try{const r=await fetch(location.pathname+"?nv="+Date.now(),{cache:"no-store"});if(!r.ok)return;const s=vsig(await r.text());if(VSIG===null)VSIG=s;else if(s!==VSIG)$("newv").classList.add("on")}catch(_){}};
@@ -1197,6 +1201,7 @@ const route=()=>{let h=location.hash||"#aujourdhui";const ow=owner(),pa=isPartne
   $("pah").textContent=pa?"Espace "+(PREV?plab(PREV).replace(/ \(.\)$/,""):ME.label):"Partenaires";
   $("prevbar").classList.toggle("hid",!PREV);$("prevl").textContent=PREV==="media"?"le media buyer":isApp()?"l'apporteur "+alab(appCode()):PREV?"le "+plab(PREV):"";$("ptabs").classList.toggle("hid",pa);
   const ta=document.querySelector("#tabbar a.on");if(ta&&ta.scrollIntoView)ta.scrollIntoView({block:"nearest",inline:"nearest"});
+  if(V==="pa"&&ow&&!PREV)pSeen();
   closeL();all();window.scrollTo(0,0)};
 window.addEventListener("hashchange",route);
 
