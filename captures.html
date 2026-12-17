@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>GetUnban · Vos captures</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f4f3f1;color:#141414;line-height:1.45}
+main{max-width:480px;margin:0 auto;padding:28px 18px 40px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
+.logo{font-weight:800;font-size:18px;letter-spacing:-.01em}
+.lg{display:flex;gap:4px}.lg button{border:1px solid #ccc;background:#fff;border-radius:8px;padding:6px 10px;font:600 13px inherit;color:#444;cursor:pointer;min-height:36px}.lg button[aria-pressed=true]{background:#141414;color:#fff;border-color:#141414}
+.card{background:#fff;border-radius:18px;padding:22px 20px;display:flex;flex-direction:column;gap:16px;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+h1{margin:0;font-size:22px;letter-spacing:-.01em}
+p{margin:0;color:#444;font-size:15px}
+.ex{display:flex;gap:12px;align-items:center;background:#f6f5f3;border-radius:14px;padding:12px}
+.ph{width:78px;height:124px;flex-shrink:0;border-radius:12px;border:3px solid #141414;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:6px;position:relative}
+.ph b{font-size:8.5px;text-align:center;line-height:1.25}.ph i{width:44px;height:4px;border-radius:2px;background:#e5e5e5}.ph u{position:absolute;inset:22px 2px 36px;border:2px solid #ea580c;border-radius:9px}
+.ex ul{margin:0;padding-left:16px;font-size:13.5px;color:#333;display:flex;flex-direction:column;gap:4px}
+label.f{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600}
+input[type=tel]{font:16px inherit;padding:12px 14px;border:1.5px solid #ccc;border-radius:12px;min-height:48px}
+input[type=tel]:focus{outline:none;border-color:#141414}
+.drop{border:2px dashed #ea580c;border-radius:14px;padding:18px;display:flex;flex-direction:column;align-items:center;gap:4px;background:#fff7f2;cursor:pointer;text-align:center}
+.drop b{font-size:15px}.drop span{font-size:13px;color:#666}
+.drop input{position:absolute;width:1px;height:1px;opacity:0}
+.drop:focus-within{outline:2px solid #141414;outline-offset:2px}
+.th{display:flex;flex-wrap:wrap;gap:8px}.th div{position:relative;width:64px;height:96px;border-radius:10px;overflow:hidden;background:#eee}.th img{width:100%;height:100%;object-fit:cover}
+.th button{position:absolute;top:4px;right:4px;width:24px;height:24px;border-radius:50%;border:0;background:rgba(20,20,20,.8);color:#fff;font-size:14px;cursor:pointer;line-height:1}
+.go{border:0;border-radius:12px;background:#141414;color:#fff;font:700 16px inherit;min-height:52px;cursor:pointer}
+.go:disabled{opacity:.45;cursor:default}
+.msg{font-size:14px;min-height:20px;color:#b42318}
+.ok{display:none;text-align:center;gap:10px;flex-direction:column;align-items:center}
+.ok .c{width:52px;height:52px;border-radius:50%;background:#141414;color:#fff;display:flex;align-items:center;justify-content:center}
+.form{display:flex;flex-direction:column;gap:16px}.done .form{display:none}.th:empty,.msg:empty{display:none}.done .ok{display:flex}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><span class="logo">GetUnban</span><div class="lg"><button type="button" data-l="fr">FR</button><button type="button" data-l="en">EN</button></div></div>
+<div class="card" id="card">
+ <div class="form">
+  <h1 data-en="Send us your screenshots">Envoyez-nous vos captures</h1>
+  <p data-en="They go straight to your file, so we can study your case faster.">Elles arrivent directement dans votre dossier, pour qu'on étudie votre cas plus vite.</p>
+  <div class="ex">
+   <div class="ph" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><b data-en="Your account has been disabled">Votre compte a été désactivé</b><i></i><i></i><u></u></div>
+   <ul><li data-en="The screen or e-mail announcing the block">L'écran ou l'e-mail qui annonce le blocage</li><li data-en="The appeal refusal, if you made one">Le refus de l'appel, si vous en avez fait un</li></ul>
+  </div>
+  <label class="f"><span data-en="Your WhatsApp number (the one from the form)">Votre numéro WhatsApp (celui du formulaire)</span><input type="tel" id="tel" autocomplete="tel" inputmode="tel" placeholder="+33 6 12 34 56 78"></label>
+  <label class="drop"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ea580c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg><b data-en="Add my screenshots">Ajouter mes captures</b><span data-en="From your gallery, several at once">Depuis votre galerie, plusieurs à la fois</span><input type="file" id="files" accept="image/*" multiple></label>
+  <div class="th" id="th"></div>
+  <div class="msg" id="msg" role="status"></div>
+  <button type="button" class="go" id="go" disabled data-en="Send">Envoyer</button>
+ </div>
+ <div class="ok"><div class="c"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div><h1 data-en="Thank you, we have them">Merci, c'est bien reçu</h1><p data-en="You can go back to WhatsApp, we'll get back to you there.">Vous pouvez retourner sur WhatsApp, on vous répond là-bas.</p></div>
+</div>
+</main>
+<script>
+(function(){
+const API="https://pkcijoftjjyiertoprrb.supabase.co/functions/v1/captures-in";
+const $=id=>document.getElementById(id);
+const T=[...document.querySelectorAll("[data-en]")];T.forEach(e=>e.dataset.fr=e.textContent);
+let L="fr";const tr=(f,e)=>L==="en"?e:f;
+function setL(l){L=l;document.documentElement.lang=l;T.forEach(e=>e.textContent=l==="en"?e.dataset.en:e.dataset.fr);document.querySelectorAll("[data-l]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l===l));$("msg").textContent=""}
+document.querySelectorAll("[data-l]").forEach(b=>b.addEventListener("click",()=>setL(b.dataset.l)));
+const q=new URLSearchParams(location.search);
+setL(q.get("lang")==="en"||(!q.get("lang")&&!(navigator.language||"fr").toLowerCase().startsWith("fr"))?"en":"fr");
+let F=[];
+const can=()=>{$("go").disabled=!F.length};
+function draw(){$("th").innerHTML="";F.forEach((f,i)=>{const d=document.createElement("div");const im=document.createElement("img");im.alt="";im.src=f.u;const x=document.createElement("button");x.type="button";x.textContent="×";x.setAttribute("aria-label",tr("Retirer","Remove"));x.onclick=()=>{URL.revokeObjectURL(f.u);F.splice(i,1);draw();can()};d.append(im,x);$("th").append(d)});can()}
+$("files").addEventListener("change",e=>{for(const f of e.target.files){if(F.length>=8)break;if(f.type&&!f.type.startsWith("image/"))continue;F.push({f,u:URL.createObjectURL(f)})}e.target.value="";draw()});
+async function shrink(f){try{const b=await createImageBitmap(f);const s=Math.min(1,1600/Math.max(b.width,b.height));const c=document.createElement("canvas");c.width=Math.round(b.width*s);c.height=Math.round(b.height*s);c.getContext("2d").drawImage(b,0,0,c.width,c.height);const o=await new Promise(r=>c.toBlob(r,"image/jpeg",.85));return o||f}catch(_){return f}}
+$("go").addEventListener("click",async()=>{const tel=$("tel").value.trim();
+ if(tel.replace(/\D/g,"").length<8){$("msg").textContent=tr("Indiquez le numéro WhatsApp donné dans le formulaire.","Enter the WhatsApp number you gave in the form.");return $("tel").focus()}
+ $("go").disabled=true;$("msg").style.color="#444";$("msg").textContent=tr("Envoi en cours…","Sending…");
+ const fd=new FormData();fd.append("tel",tel);for(const x of F)fd.append("f",await shrink(x.f),"capture.jpg");
+ try{const r=await fetch(API,{method:"POST",body:fd});const j=await r.json().catch(()=>({}));
+  if(r.ok&&j.ok){$("card").classList.add("done");return}
+  $("msg").style.color="#b42318";
+  $("msg").textContent=j.error==="not_found"?tr("On ne trouve pas de demande avec ce numéro. Vérifiez-le, ou envoyez les captures sur WhatsApp.","We can't find a request with this number. Check it, or send the screenshots on WhatsApp."):tr("L'envoi n'a pas marché. Réessayez, ou envoyez les captures sur WhatsApp.","Sending failed. Try again, or send the screenshots on WhatsApp.")}
+ catch(_){$("msg").style.color="#b42318";$("msg").textContent=tr("Pas de connexion. Réessayez.","No connection. Try again.")}
+ can()});
+})();
+</script>
+</body>
+</html>

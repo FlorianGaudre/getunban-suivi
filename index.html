@@ -252,7 +252,7 @@ button.kpi:hover{border-color:var(--mute)}
 .rleg{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--mute);margin:-4px 0 14px}.rleg span{display:inline-flex;align-items:center;gap:6px}.rleg i{width:10px;height:10px;border-radius:50%;background:var(--rk)}
 
 /* Compta */
-#ck{grid-template-columns:repeat(3,1fr)}#v-cpt .card{padding:0 16px 14px}#v-cpt .card h3{font-size:13px;font-weight:600;padding:13px 16px;border-bottom:1px solid var(--line);margin:0 -16px 12px}#cg1{grid-template-columns:repeat(auto-fit,minmax(min(400px,100%),1fr))}@media(min-width:1000px){#cg1{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)}}@media(max-width:700px){#ck{grid-template-columns:1fr 1fr}}
+#ck{grid-template-columns:repeat(3,1fr)}.cbad{display:inline-block;margin-left:6px;font-size:11.5px;font-weight:600;padding:1px 8px;border-radius:999px;border:1.5px solid #ea580c;color:#c2410c;white-space:nowrap;vertical-align:1px}.csrc{margin:-4px 0 10px;font-size:12.5px;color:#666}.shot.cli img{outline:2px solid #ea580c;outline-offset:-2px}#v-cpt .card{padding:0 16px 14px}#v-cpt .card h3{font-size:13px;font-weight:600;padding:13px 16px;border-bottom:1px solid var(--line);margin:0 -16px 12px}#cg1{grid-template-columns:repeat(auto-fit,minmax(min(400px,100%),1fr))}@media(min-width:1000px){#cg1{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)}}@media(max-width:700px){#ck{grid-template-columns:1fr 1fr}}
 .cwarn{background:var(--orsoft);border:1px solid var(--or);border-radius:var(--r);padding:12px 16px;margin-bottom:16px;font-size:13.5px}
 .cnote{font-size:12.5px;margin:-4px 0 12px}
 .wf{display:grid;gap:2px;font-size:14px}
@@ -463,7 +463,7 @@ dialog h2{font-size:17px;margin-bottom:14px}
       <a class="nv ow" href="#chiffres" data-v="chif"><svg class="ic"><use href="#i-chart"/></svg>Chiffres</a>
       <a class="nv ow" href="#partenaires" data-v="pa"><svg class="ic"><use href="#i-hand"/></svg>Partenaires<span class="ct" id="c-pa"></span></a>
       <a class="nv ow" href="#pubs" data-v="src"><svg class="ic"><use href="#i-ad"/></svg>Pubs</a>
-      <a class="nv ow" href="#compta" data-v="cpt"><svg class="ic"><use href="#i-euro"/></svg>Compta</a>
+      <a class="nv ow" href="#compta" data-v="cpt"><svg class="ic"><use href="#i-euro"/></svg>Comptabilité</a>
     </nav>
     <div class="me">
       <div class="u"><span id="who"></span></div>
@@ -508,7 +508,7 @@ dialog h2{font-size:17px;margin-bottom:14px}
     </main>
 
     <main class="page hid" id="v-cpt">
-      <div class="ph"><h1>Comptabilité</h1><span class="sub">Visible par toi seul. Ce qui est rentré, ce que tu dois, ce qu'il te reste.</span><div class="r"><select id="cper" aria-label="Période"><option value="m0" selected>Ce mois-ci</option><option value="m1">Le mois dernier</option><option value="d30">30 derniers jours</option><option value="y0">Cette année</option><option value="all">Depuis le début</option></select><button class="b" id="cexp" type="button">Exporter</button></div></div>
+      <div class="ph"><h1>Comptabilité</h1><span class="sub">Visible par toi seul. Ce qui est rentré, ce qui est dû, ce qui reste pour GetUnban.</span><div class="r"><select id="cper" aria-label="Période"><option value="m0" selected>Ce mois-ci</option><option value="m1">Le mois dernier</option><option value="d30">30 derniers jours</option><option value="y0">Cette année</option><option value="all">Depuis le début</option></select><button class="b" id="cexp" type="button">Exporter</button></div></div>
       <div class="cwarn hid" id="cwarn"></div>
       <div class="kpis" id="ck"></div>
       <div class="cgrid" id="cg1">
@@ -559,7 +559,7 @@ dialog h2{font-size:17px;margin-bottom:14px}
     <a href="#chiffres" data-v="chif" class="ow"><svg class="ic"><use href="#i-chart"/></svg>Chiffres</a>
     <a href="#partenaires" data-v="pa" class="ow"><svg class="ic"><use href="#i-hand"/></svg>Partenaire</a>
     <a href="#pubs" data-v="src" class="ow"><svg class="ic"><use href="#i-ad"/></svg>Pubs</a>
-    <a href="#compta" data-v="cpt" class="ow"><svg class="ic"><use href="#i-euro"/></svg>Compta</a>
+    <a href="#compta" data-v="cpt" class="ow"><svg class="ic"><use href="#i-euro"/></svg>Comptabilité</a>
   </nav>
 </div>
 
@@ -721,7 +721,7 @@ const jcells=(g,l)=>{const x=nxt(l),rn=`${Math.min((l.rn||0)+1,GAP.length)} sur 
   if(g==="rel")return[rn,"Aujourd'hui"];
   return[pill(l.etape),esc(x.t)]};
 const jtable=(g,arr)=>`<div style="overflow-x:auto"><table class="tbl jt"><thead><tr><th>Nom</th><th>Plateforme</th><th class="c-pb">Problème</th><th class="c-src">Source</th><th>${JCOLS[g][0]}</th><th>${JCOLS[g][1]}</th><th></th></tr></thead><tbody>${arr.map(l=>{const c=jcells(g,l);
-  return`<tr data-open="${esc(l.id)}" tabindex="0"><td class="c-lead"><b>${esc(l.prenom||"Sans prénom")}</b></td><td class="c-pf">${esc(l.plat||"")}</td><td class="c-pb"><div class="tx">${esc(l.prob||"")}</div></td><td class="c-src">${esc(SRC(l.canal))}</td><td class="c-x1">${g==="new"?esc(c[0]):c[0]}</td><td class="c-x2" data-l="${JCOLS[g][1]}">${g==="new"?esc(c[1]):c[1]}</td><td class="c-go"><button class="b sm" type="button" data-open-btn="${esc(l.id)}">Voir la fiche</button></td></tr>`}).join("")}</tbody></table></div>`;
+  return`<tr data-open="${esc(l.id)}" tabindex="0"><td class="c-lead"><b>${esc(l.prenom||"Sans prénom")}</b>${caps(l).length?` <span class="cbad">${caps(l).length} capture${caps(l).length>1?"s":""}</span>`:""}</td><td class="c-pf">${esc(l.plat||"")}</td><td class="c-pb"><div class="tx">${esc(l.prob||"")}</div></td><td class="c-src">${esc(SRC(l.canal))}</td><td class="c-x1">${g==="new"?esc(c[0]):c[0]}</td><td class="c-x2" data-l="${JCOLS[g][1]}">${g==="new"?esc(c[1]):c[1]}</td><td class="c-go"><button class="b sm" type="button" data-open-btn="${esc(l.id)}">Voir la fiche</button></td></tr>`}).join("")}</tbody></table></div>`;
 
 const jour=()=>{today=day(0);tomorrow=day(1);
   const ls=base().filter(l=>nxt(l).jour);
@@ -747,7 +747,7 @@ const leads=()=>{opts();const b=base().filter(l=>match(l,F.q));
   const ch=[["actifs","En cours"],["tous","Tous"],...ET];
   $("fe").innerHTML=ch.map(([k,n])=>{const c=cnt(k);return(c||k===F.e||k==="tous"||k==="actifs")?`<button class="fc${F.e===k?" on":""}" type="button" data-e="${k}">${esc(n)}<b>${c}</b></button>`:""}).join("");
   const ls=b.filter(l=>F.e==="tous"||(F.e==="actifs"?!["perdu","gagne"].includes(l.etape):l.etape===F.e)).sort((a,b)=>{const R={late:0,now:1,soon:2,wait:3,none:4};return R[urg(a)]-R[urg(b)]||b.at-a.at});
-  const tr=l=>{const x=nxt(l),u=urg(l),todo=u==="late"||u==="now";return`<tr data-open="${esc(l.id)}" tabindex="0" class="u-${u} ${todo?"todo":"done"}"><td class="c-lead"><b>${esc(l.prenom||"Sans prénom")}</b></td><td class="c-pf">${esc(l.plat||"")}</td><td class="c-pb"><div class="tx">${esc(l.prob)}</div></td><td class="c-src">${esc(SRC(l.canal))}</td><td class="c-st">${pill(l.etape)}</td><td class="c-nx">${nxCell(l,x)}</td><td class="c-dt dt">${esc(ago(l.at))}</td></tr>`};
+  const tr=l=>{const x=nxt(l),u=urg(l),todo=u==="late"||u==="now";return`<tr data-open="${esc(l.id)}" tabindex="0" class="u-${u} ${todo?"todo":"done"}"><td class="c-lead"><b>${esc(l.prenom||"Sans prénom")}</b>${caps(l).length?` <span class="cbad">${caps(l).length} capture${caps(l).length>1?"s":""}</span>`:""}</td><td class="c-pf">${esc(l.plat||"")}</td><td class="c-pb"><div class="tx">${esc(l.prob)}</div></td><td class="c-src">${esc(SRC(l.canal))}</td><td class="c-st">${pill(l.etape)}</td><td class="c-nx">${nxCell(l,x)}</td><td class="c-dt dt">${esc(ago(l.at))}</td></tr>`};
   const isTodo=l=>["late","now"].includes(urg(l)),A=ls.filter(isTodo),Z=ls.filter(l=>!isTodo(l));
   const sep=(c,t,n,s)=>`<tr class="gsep ${c}"><td colspan="7"><span class="gt">${t}</span><b>${n}</b><span class="gs">${s}</span></td></tr>`;
   $("tb").innerHTML=ls.length?(A.length?sep("g-todo","À traiter",A.length,"Une action de ta part est attendue")+A.map(tr).join(""):"")+(Z.length?sep("g-done","✓ Traités",Z.length,"Rien à faire pour l'instant")+Z.map(tr).join(""):""):`<tr><td colspan="7" class="empty">Aucun lead ne correspond.</td></tr>`;
@@ -780,7 +780,10 @@ const num=v=>v===null||v===undefined||v===""?null:+v;
 const cload=async()=>{const[a,b,c,d]=await Promise.all([sb.from("compta_settings").select("*").eq("key","rates"),sb.from("lead_compta").select("*"),sb.from("compta_moves").select("*").order("at",{ascending:false}),sb.from("ad_stats").select("day,spend")]);
   const e=a.error||b.error||c.error||d.error;if(e)return fail(e);
   CR=Object.assign({},RDEF,(a.data&&a.data[0]&&a.data[0].value)||{});CL={};(b.data||[]).forEach(r=>CL[r.lead_id]=r);CM=c.data||[];CA=d.data||[];CLOADED=Date.now()};
-const crng=v=>{const n=new Date(),y=n.getFullYear(),m=n.getMonth();
+const MOISL=["Janvier","Février","Mars","Avril","Mai","Juin","Juillet","Août","Septembre","Octobre","Novembre","Décembre"];
+const cMonths=()=>{const s=$("cper");if(s.querySelector("optgroup"))return;const n=new Date(),first=D.reduce((a,l)=>l.cree&&l.cree<a?l.cree:a,ymd(n));let y=n.getFullYear(),m=n.getMonth();const fy=+first.slice(0,4),fm=+first.slice(5,7)-1,g=document.createElement("optgroup");g.label="Par mois";
+  for(let i=0;i<120&&(y>fy||(y===fy&&m>=fm));i++){g.append(new Option(MOISL[m]+" "+y,"ym:"+y+"-"+String(m+1).padStart(2,"0")));if(--m<0){m=11;y--}}s.append(g)};
+const crng=v=>{const n=new Date(),y=n.getFullYear(),m=n.getMonth();if(v.startsWith("ym:")){const[a,b]=v.slice(3).split("-").map(Number);return[ymd(new Date(a,b-1,1)),ymd(new Date(a,b,0))]}
   if(v==="m0")return[ymd(new Date(y,m,1)),ymd(new Date(y,m+1,0))];if(v==="m1")return[ymd(new Date(y,m-1,1)),ymd(new Date(y,m,0))];
   if(v==="d30")return[day(-29),today];if(v==="y0")return[y+"-01-01",y+"-12-31"];return["0000","9999"]};
 const ldate=l=>ymd(new Date(l.cours_at||l.updated_at||l.created_at));
@@ -806,16 +809,16 @@ const ccalc=([a,b])=>{const ins=x=>x>=a&&x<=b;const L=D.filter(l=>ins(ldate(l)))
   const pt={};PARTS.forEach(([k])=>pt[k]=bp*(+CR[k+"_pct"]||0)/100);const ptT=Object.values(pt).reduce((s,v)=>s+v,0);
   return{L,paid,brut,fees,refA,refF,exp,pub,rc,rcMiss,media,ap,pt,apT,ptT,benef,net:benef-media-ptT,nref:ref.length}};
 const cmiss=()=>{const m=[];if(CR.florentin_pct===null)m.push("le pourcentage de Florentin");if(CR.media_value===null)m.push("la rémunération du media buyer");if(CR.p1_pct===null)m.push("la part du "+plab("p1"));if(CR.stripe_pct===null)m.push("le taux Stripe");return m};
-const compta=async()=>{if(!owner())return;if(!CR||Date.now()-CLOADED>60e3)await cload();if(!CR)return;
+const compta=async()=>{if(!owner())return;if(!CR||Date.now()-CLOADED>60e3)await cload();if(!CR)return;cMonths();
   const R=crng($("cper").value),c=ccalc(R),all=ccalc(["0000","9999"]);
   const ms=cmiss();$("cwarn").classList.toggle("hid",!ms.length);$("cwarn").innerHTML=ms.length?`<b>À compléter dans les Réglages en bas :</b> ${esc(ms.join(", "))}. En attendant, ces montants comptent pour 0.`:"";
   const k=(v,lb,cl,em)=>`<div class="kpi"><span>${lb}</span><b class="${cl||""}">${v}</b>${em?`<em>${em}</em>`:""}</div>`;
   const owes=all.rc+all.media+all.apT+all.ptT,payd=CM.filter(m=>m.kind==="payout").reduce((s,m)=>s+(+m.amount),0);
-  $("ck").innerHTML=k(eur2(c.brut),"Encaissé","",c.paid.length+" client"+(c.paid.length>1?"s":""))+k(eur2(c.pub),"Dépenses pub")+k(eur2(c.rc+c.media+c.apT+c.ptT),"Coûts et commissions")+k(eur2(c.fees+c.refA+c.refF),"Frais et remboursements")+k(eur2(c.net),"Il te reste",c.net<0?"late":"orc")+k(eur2(Math.max(0,owes-payd)),"À verser au total","","tout confondu");
+  $("ck").innerHTML=k(eur2(c.brut),"Encaissé","",c.paid.length+" client"+(c.paid.length>1?"s":""))+k(eur2(c.pub),"Dépenses pub")+k(eur2(c.rc),"Coût","","prix des unban")+k(eur2(c.media+c.apT+c.ptT),"Commissions","","partenaires et apporteurs")+k(eur2(c.fees+c.refA+c.refF),"Frais et remboursements")+k(eur2(Math.max(0,owes-payd)),"À verser au total","","tout confondu");
   const row=(l,v,cl)=>`<div class="${cl||"neg"}"><span>${l}</span><span>${v}</span></div>`,neg=v=>v?"− "+eur2(v):"0 €";
   $("cwf").innerHTML=row("Encaissé",eur2(c.brut),"pos")+row("Frais Stripe",neg(c.fees))+row("Remboursements"+(c.nref?` (${c.nref})`:""),neg(c.refA))+row("Frais de remboursement",neg(c.refF))+row("Publicité Meta et Google",neg(c.pub))+row("Coût de récupération"+(c.rcMiss?` <span class="tg">${c.rcMiss} à remplir</span>`:""),neg(c.rc))
     +APPS.map(([k,n])=>row("Commission "+esc(n),neg(c.ap[k]))).join("")+row("Autres frais",neg(c.exp))+`<div class="mid"><span>Bénéfice</span><span>${eur2(c.benef)}</span></div>`+row("Media buyer ("+(+CR.media_value||0).toLocaleString("fr-FR")+" % du bénéfice)",neg(c.media))+PARTS.filter(([k])=>+CR[k+"_pct"]).map(([k])=>row(esc(plab(k))+" ("+(+CR[k+"_pct"]).toLocaleString("fr-FR")+" % du bénéfice)",neg(c.pt[k]))).join("")
-    +`<div class="tot${c.net<0?" bad":""}"><span>Il te reste</span><span>${eur2(c.net)}</span></div>`;
+    +`<div class="tot${c.net<0?" bad":""}"><span>Reste pour GetUnban</span><span>${eur2(c.net)}</span></div>`;
   const payees=[["recup","Prestataires récupération",all.rc],["media","Media buyer",all.media],...APPS.map(([k,n])=>[k,n,all.ap[k]]),...PARTS.filter(([k])=>+CR[k+"_pct"]||CM.some(m=>m.payee===k)).map(([k])=>[k,plab(k),all.pt[k]])];
   const pd=k=>CM.filter(m=>m.kind==="payout"&&m.payee===k).reduce((s,m)=>s+(+m.amount),0);
   $("cowe").innerHTML=payees.map(([k,n,due])=>{const p=pd(k),r=Math.max(0,due-p);return`<tr><td><b>${esc(n)}</b></td><td class="n">${eur2(due)}</td><td class="n">${eur2(p)}</td><td class="n"><b class="${r?"orc":""}">${eur2(r)}</b></td><td><div class="cpay"><input type="number" min="0" step="0.01" value="${r?Math.round(r*100)/100:""}" placeholder="Montant" aria-label="Montant payé à ${esc(n)}" data-pin="${k}"><button class="b sm" type="button" data-pay="${k}">Payé</button></div></td></tr>`}).join("");
@@ -858,14 +861,15 @@ let NEV=[];const nShow=(title,body,id)=>{NEV.push(title+" : "+body);if(document.
   if(nOn()&&document.hidden)try{const n=new Notification(title,{body,tag:"gu-"+id+"-"+title});n.onclick=()=>{window.focus();n.close();if(D.some(l=>l.id===id))openL(id)}}catch(_){}};
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&NUN){NUN=0;document.title=TITLE}});
 const nCheck=async()=>{if(role()!=="owner"||PREV)return;
-  const[a,c]=await Promise.all([sb.from("leads").select("id,prenom,plat,hs,hc,updated_by"),sb.from("partner_quotes").select("lead_id,partner,price,delai")]);if(a.error||c.error)return;
+  const[a,c,ci]=await Promise.all([sb.from("leads").select("id,prenom,plat,hs,hc,updated_by"),sb.from("partner_quotes").select("lead_id,partner,price,delai"),sb.from("captures").select("id,lead_id").eq("src","client")]);if(a.error||c.error)return;const cc=new Set((ci.data||[]).map(x=>x.id));let cnew=0;
   const m={},q={};(a.data||[]).forEach(l=>m[l.id]={n:l.prenom||"Sans prénom",p:l.plat||"",hs:l.hs||"",r:(l.hs||"")+"|"+(l.hc||""),by:l.updated_by});(c.data||[]).forEach(x=>q[x.lead_id+x.partner]={id:x.lead_id,v:x.price+"|"+(x.delai||""),price:x.price,delai:x.delai});
   if(NS){const me=ME&&ME.id;
     for(const id in m){const o=NS.m[id],l=m[id];
       if(!o){if(!MINE.has(id))nShow("Nouveau lead",l.n+(l.p?" · "+l.p:""),id)}
       else if(o.r!==l.r&&l.by&&l.by!==me&&l.hs)nShow("Le partenaire a répondu",l.n+" : "+lab(HS,l.hs),id)}
-    for(const k in q){const o=NS.q[k],x=q[k];if((!o||o.v!==x.v)&&OWNQ[k]!==x.v&&(x.price!=null||x.delai)){const l=m[x.id];nShow("Prix du partenaire",(l?l.n+" : ":"")+[x.price!=null?eur(x.price):"",x.delai||""].filter(Boolean).join(", "),x.id)}}}
-  NS={m,q};if(NEV.length)beep();if(NEV.length&&!document.hidden)toast(NEV.length>1?NEV.length+" nouveautés. "+NEV.join(" · "):NEV[0]);NEV=[]};
+    for(const k in q){const o=NS.q[k],x=q[k];if((!o||o.v!==x.v)&&OWNQ[k]!==x.v&&(x.price!=null||x.delai)){const l=m[x.id];nShow("Prix du partenaire",(l?l.n+" : ":"")+[x.price!=null?eur(x.price):"",x.delai||""].filter(Boolean).join(", "),x.id)}}
+    if(NS.c&&!ci.error){const g={};(ci.data||[]).forEach(x=>{if(!NS.c.has(x.id))g[x.lead_id]=(g[x.lead_id]||0)+1});for(const id in g){cnew++;const l=m[id];nShow("Captures reçues",(l?l.n+", ":"")+g[id]+" image"+(g[id]>1?"s":""),id)}}}
+  NS={m,q,c:ci.error?NS&&NS.c:cc};if(cnew&&!cur)refresh();if(NEV.length)beep();if(NEV.length&&!document.hidden)toast(NEV.length>1?NEV.length+" nouveautés. "+NEV.join(" · "):NEV[0]);NEV=[]};
 let VSIG=null;const vsig=s=>{let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return h};
 const chkVer=async()=>{try{const r=await fetch(location.pathname+"?nv="+Date.now(),{cache:"no-store"});if(!r.ok)return;const s=vsig(await r.text());if(VSIG===null)VSIG=s;else if(s!==VSIG)$("newv").classList.add("on")}catch(_){}};
 $("newv-b").addEventListener("click",()=>location.replace(location.pathname+"?nv="+Date.now()+location.hash));
@@ -876,7 +880,7 @@ $("cexp").addEventListener("click",()=>{const R=crng($("cper").value),c=ccalc(R)
   c.paid.slice().sort((a,b)=>ldate(a).localeCompare(ldate(b))).forEach(l=>{const f=stripeFee(l),r=rCost(l);rows.push([ldate(l),"Encaissement",(l.prenom||"Sans prénom")+" "+(l.ref||""),(CL[l.id]||{}).pay_method==="stripe"?"Stripe":"Virement",n2(l.recu),n2(f),n2(r),n2(l.recu-f-r)])});
   CM.filter(m=>inR(m.at)).sort((a,b)=>a.at.localeCompare(b.at)).forEach(m=>{if(m.kind==="refund")rows.push([m.at,"Remboursement",cl(m.lead_id)||m.label||"","",n2(-m.amount),n2(m.fee),"",n2(-m.amount-(+m.fee||0))]);else if(m.kind==="expense")rows.push([m.at,"Frais",m.label||"","",n2(-m.amount),"","",n2(-m.amount)]);else if(m.kind==="payout")rows.push([m.at,"Paiement",nm(m.payee)+(m.label?" · "+m.label:""),"",n2(-m.amount),"","",n2(-m.amount)])});
   if(c.pub)rows.push([R[0]==="0000"?"":R[0]+" au "+R[1],"Publicité","Meta et Google","",n2(-c.pub),"","",n2(-c.pub)]);
-  rows.push([],["Résumé"],["Encaissé",n2(c.brut)],["Frais Stripe",n2(-c.fees)],["Remboursements",n2(-c.refA-c.refF)],["Publicité",n2(-c.pub)],["Coût de récupération",n2(-c.rc)],["Commissions apporteurs",n2(-c.apT)],["Autres frais",n2(-c.exp)],["Bénéfice",n2(c.benef)],["Media buyer",n2(-c.media)],...PARTS.map(([k])=>[plab(k),n2(-(c.pt[k]||0))]),["Il te reste",n2(c.net)]);
+  rows.push([],["Résumé"],["Encaissé",n2(c.brut)],["Frais Stripe",n2(-c.fees)],["Remboursements",n2(-c.refA-c.refF)],["Publicité",n2(-c.pub)],["Coût de récupération",n2(-c.rc)],["Commissions apporteurs",n2(-c.apT)],["Autres frais",n2(-c.exp)],["Bénéfice",n2(c.benef)],["Media buyer",n2(-c.media)],...PARTS.map(([k])=>[plab(k),n2(-(c.pt[k]||0))]),["Reste pour GetUnban",n2(c.net)]);
   const csv="﻿"+rows.map(r=>r.map(q).join(";")).join("\r\n"),a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
   a.download="getunban-compta-"+(R[0]==="0000"?"tout":R[0].slice(0,7)===R[1].slice(0,7)?R[0].slice(0,7):R[0]+"_"+R[1])+".csv";document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);toast("Export téléchargé.")});
 $("v-cpt").addEventListener("change",e=>{const t=e.target;
@@ -977,8 +981,8 @@ const drawer=()=>{const l=D.find(x=>x.id===cur);if(!l)return;const x=nxt(l),a=ac
 <div class="sec">${card(l)}</div>
 <div class="sec"><h3>Notes</h3><textarea id="f-nt" placeholder="Ce qu'il faut retenir de l'échange" aria-label="Notes">${esc(l.notes)}</textarea></div>
 <div class="sec"><h3>Le cas</h3><dl class="kv" style="margin:0"><dt>Problème</dt><dd>${esc(l.prob)}</dd>${FORM.filter(([k])=>fm[k]).map(([k,n])=>`<dt>${n}</dt><dd>${esc(k==="canal_premier"?SRC(fm[k]):fm[k])}</dd>`).join("")}<dt>Source</dt><dd>${esc(SRC(l.canal))}</dd><dt>E-mail</dt><dd>${esc(em)||"—"}</dd><dt>Reçu</dt><dd>${esc(hm(l.at))}${ago(l.at).startsWith("le ")?"":" · "+esc(ago(l.at))}</dd></dl></div>
-<div class="sec"><h3>Captures${cp.length?` · ${cp.length}`:""}</h3><label class="drop" id="drop"><b>+ Ajouter une capture</b><br>Glisse l'image, clique, ou colle-la avec Ctrl+V<input id="f-img" type="file" accept="image/*" multiple></label>
-${cp.length?`<div class="shots">${cp.map(c=>`<figure class="shot"><button type="button" class="zb" data-zoom="${esc(c.path)}" aria-label="Agrandir"><img src="${esc(url(c.path))}" alt=""></button><button class="b link" type="button" data-del="${esc(c.id)}">Retirer</button></figure>`).join("")}</div>`:""}</div>
+<div class="sec"><h3>Captures${cp.length?` · ${cp.length}`:""}</h3>${cp.some(c=>c.src==="client")?`<p class="csrc">Envoyées par le client · ${(d=>fr(ymd(d))+" à "+d.getHours()+"h"+String(d.getMinutes()).padStart(2,"0"))(new Date(cp.filter(c=>c.src==="client").slice(-1)[0].created_at))}</p>`:""}<label class="drop" id="drop"><b>+ Ajouter une capture</b><br>Glisse l'image, clique, ou colle-la avec Ctrl+V<input id="f-img" type="file" accept="image/*" multiple></label>
+${cp.length?`<div class="shots">${cp.map(c=>`<figure class="shot${c.src==="client"?" cli":""}"><button type="button" class="zb" data-zoom="${esc(c.path)}" aria-label="Agrandir"><img src="${esc(url(c.path))}" alt=""></button><button class="b link" type="button" data-del="${esc(c.id)}">Retirer</button></figure>`).join("")}</div>`:""}</div>
 ${money?`<div class="sec"><h3>Offre</h3><div class="grid2"><label class="f">Prix (€)<input id="f-px" type="number" min="0" step="10" value="${esc(l.prix||"")}" style="width:7.5em"></label><div style="display:grid;gap:5px;font-size:12.5px;color:var(--mute);font-weight:500">Paiement<div class="seg" id="f-pay">${PAY.map(([k,n])=>`<button type="button" data-v="${k}" class="${k===l.pay?"on":""}">${n}</button>`).join("")}</div></div><label class="f">Encaissé (€)<input id="f-rc" type="number" min="0" step="10" value="${esc(l.recu||"")}" style="width:7.5em"></label></div>${owner()?mrg(l):""}${l.prix?`<p class="small" style="margin:10px 0 0">${l.recu?"Encaissé "+eur(l.recu):"Rien encaissé"}${reste(l)?", reste "+eur(reste(l)):", tout est payé"}.</p>`:""}</div>`:""}
 <div class="sec" id="sec-dos"><h3>Dossier partenaire</h3><textarea id="f-rs" placeholder="Un mot pour le partenaire (facultatif). Sans nom ni numéro." aria-label="Message au partenaire">${esc(l.resume)}</textarea>
 <div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center">${l.sent_at?`<span class="small">${esc(plab(l.partner))} · ${fr(l.sent_at)} · <b style="color:var(--ink)">${esc(lab(HS,l.hs))}</b>${l.hc?` · « ${esc(l.hc)} »`:""}</span>${(SH[l.id]||[]).map(x=>`<span class="small" style="flex-basis:100%">${esc(plab(x.partner))} · ${fr(x.sent_at)} · <b style="color:var(--ink)">${esc(lab(HS,x.hs))}</b>${x.hc?` · « ${esc(x.hc)} »`:""}</span>`).join("")}${(()=>{const rest=role()==="owner"?PARTS.filter(([k])=>k!==l.partner&&!(SH[l.id]||[]).some(x=>x.partner===k)):[];return rest.length?`<span style="flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px;align-items:center"><select id="f-pt2" aria-label="Autre partenaire">${rest.map(([k,n])=>`<option value="${k}">${esc(n)}</option>`).join("")}</select><button class="b" id="send2" type="button">Envoyer aussi au ${esc(rest[0][1])}</button></span>`:""})()}`:role()==="owner"&&PARTS.length>1?`<div class="pts" id="f-pts" role="group" aria-label="Partenaires">${PARTS.map(([k,n])=>`<label><input type="checkbox" value="${k}"${lastPs().includes(k)?" checked":""}>${esc(n)}</label>`).join("")}</div><button class="b dark" id="send" type="button">${sendLab(lastPs().length)}</button><span class="small" style="flex-basis:100%">Coche un ou plusieurs partenaires. Ils voient le dossier, sauf le téléphone et l'e-mail. Aucun ne voit la réponse des autres.</span>`:`${PARTS.length>1?`<select id="f-pt" aria-label="Partenaire">${PARTS.map(([k,n])=>`<option value="${k}"${k===lastP()?" selected":""}>${n}</option>`).join("")}</select>`:`<input type="hidden" id="f-pt" value="${PARTS[0][0]}">`}<button class="b dark" id="send" type="button">${PARTS.length>1?"Envoyer le dossier":"Envoyer au "+esc(PARTS[0][1])}</button><span class="small">Il verra tout le dossier, sauf le téléphone et l'e-mail.</span>`}</div></div>
