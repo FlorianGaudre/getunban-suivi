@@ -289,6 +289,10 @@ button.kpi:hover{border-color:var(--mute)}
 .cs p{margin:10px 0 0;white-space:pre-wrap}
 .kv{display:grid;grid-template-columns:9em minmax(0,1fr);gap:5px 12px;font-size:13.5px;margin:12px 0 0}
 .kv dt{color:var(--mute)}.kv dd{margin:0;overflow-wrap:anywhere}
+.hsb{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}.hsb button{min-height:34px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font:inherit;font-size:13px;font-weight:500;color:var(--ink);cursor:pointer}.hsb button:hover{border-color:var(--ink)}.hsb button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.cs>div[data-st] .qw{display:none}.cs>div[data-st=ok] .qw,.cs>div[data-st=cours] .qw,.cs>div[data-st=fait] .qw{display:grid;gap:4px}.cs>div[data-st=ok] .qw input:placeholder-shown{border-color:var(--or)}.qhint{color:var(--or)}
+.pgh{font-size:14px;font-weight:700;margin:6px 0 0;display:flex;gap:8px;align-items:center}.pgh b{background:var(--or);color:#fff;border-radius:999px;padding:1px 8px;font-size:12px;font-weight:600}.pgh b.g{background:var(--line);color:var(--ink)}
+.pfin summary{cursor:pointer;list-style:none;padding:8px 0}.pfin summary::-webkit-details-marker{display:none}.pfin summary .small{font-weight:400}.pfin[open] summary .small{display:none}.pfl{display:grid;gap:14px}
 .qrow{display:grid;grid-template-columns:1fr 1.4fr;gap:10px}.qrow .f{min-width:0}.qrow input{width:100%;min-width:0}
 .osd{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:12px}
 .pshots{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.pshots img{width:84px;aspect-ratio:3/4;object-fit:cover;border-radius:8px;border:2px solid var(--or);cursor:zoom-in;background:var(--soft)}
@@ -847,7 +851,9 @@ $("cper").addEventListener("change",()=>compta());
 const MINE=new Set(),OWNQ={},TITLE=document.title;let NS=null,NUN=0;
 const nOn=()=>"Notification" in window&&Notification.permission==="granted";
 const nBtn=()=>{const b=$("nbtn");b.classList.toggle("hid",!("Notification" in window)||Notification.permission!=="default"||role()!=="owner")};
-$("nbtn").addEventListener("click",async()=>{try{const p=await Notification.requestPermission();nBtn();toast(p==="granted"?"Notifications activées.":"Notifications refusées. Tu peux les autoriser dans les réglages du navigateur.")}catch(_){}});
+$("nbtn").addEventListener("click",async()=>{try{const p=await Notification.requestPermission();nBtn();beep();toast(p==="granted"?"Notifications activées.":"Notifications refusées. Tu peux les autoriser dans les réglages du navigateur.")}catch(_){}});
+let ACX=null;const beep=()=>{try{ACX=ACX||new(window.AudioContext||window.webkitAudioContext)();if(ACX.state==="suspended")ACX.resume();const t0=ACX.currentTime;[[880,0],[1320,.16]].forEach(([fq,d])=>{const o=ACX.createOscillator(),g=ACX.createGain();o.type="sine";o.frequency.value=fq;g.gain.setValueAtTime(0.0001,t0+d);g.gain.exponentialRampToValueAtTime(.3,t0+d+.02);g.gain.exponentialRampToValueAtTime(.0001,t0+d+.35);o.connect(g).connect(ACX.destination);o.start(t0+d);o.stop(t0+d+.4)})}catch(_){}};
+document.addEventListener("pointerdown",()=>{try{if(!ACX)ACX=new(window.AudioContext||window.webkitAudioContext)();else if(ACX.state==="suspended")ACX.resume()}catch(_){}});
 let NEV=[];const nShow=(title,body,id)=>{NEV.push(title+" : "+body);if(document.hidden){NUN++;document.title="("+NUN+") "+TITLE}
   if(nOn()&&document.hidden)try{const n=new Notification(title,{body,tag:"gu-"+id+"-"+title});n.onclick=()=>{window.focus();n.close();if(D.some(l=>l.id===id))openL(id)}}catch(_){}};
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&NUN){NUN=0;document.title=TITLE}});
@@ -859,7 +865,7 @@ const nCheck=async()=>{if(role()!=="owner"||PREV)return;
       if(!o){if(!MINE.has(id))nShow("Nouveau lead",l.n+(l.p?" · "+l.p:""),id)}
       else if(o.r!==l.r&&l.by&&l.by!==me&&l.hs)nShow("Le partenaire a répondu",l.n+" : "+lab(HS,l.hs),id)}
     for(const k in q){const o=NS.q[k],x=q[k];if((!o||o.v!==x.v)&&OWNQ[k]!==x.v&&(x.price!=null||x.delai)){const l=m[x.id];nShow("Prix du partenaire",(l?l.n+" : ":"")+[x.price!=null?eur(x.price):"",x.delai||""].filter(Boolean).join(", "),x.id)}}}
-  NS={m,q};if(NEV.length&&!document.hidden)toast(NEV.length>1?NEV.length+" nouveautés. "+NEV.join(" · "):NEV[0]);NEV=[]};
+  NS={m,q};if(NEV.length)beep();if(NEV.length&&!document.hidden)toast(NEV.length>1?NEV.length+" nouveautés. "+NEV.join(" · "):NEV[0]);NEV=[]};
 let VSIG=null;const vsig=s=>{let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return h};
 const chkVer=async()=>{try{const r=await fetch(location.pathname+"?nv="+Date.now(),{cache:"no-store"});if(!r.ok)return;const s=vsig(await r.text());if(VSIG===null)VSIG=s;else if(s!==VSIG)$("newv").classList.add("on")}catch(_){}};
 $("newv-b").addEventListener("click",()=>location.replace(location.pathname+"?nv="+Date.now()+location.hash));
@@ -908,25 +914,27 @@ const chiffres=()=>{const won=l=>["cours","gagne"].includes(l.etape);const P=+$(
 let OC=[];
 const leadOf=ref=>D.find(l=>l.ref===ref);
 const sentTo=l=>l?[...(l.sent_at&&l.partner?[l.partner]:[]),...(SH[l.id]||[]).map(s=>s.partner)]:[];
+const stB=(R,hs,lb)=>`<div class="f">${lb}<div class="hsb" role="group" aria-label="${lb}">${HS.filter(x=>x[0]!=="analyse").map(([k,t])=>`<button type="button" data-hsv="${k}" data-hsr="${R}" class="${k===hs?"on":""}" aria-pressed="${k===hs}">${t}</button>`).join("")}</div><select data-hs="${R}" class="hid" tabindex="-1" aria-hidden="true">${HS.map(([k,t])=>`<option value="${k}"${k===hs?" selected":""}>${t}</option>`).join("")}</select></div>`;
 const ownSide=c=>{const R=esc(c.ref),l=leadOf(c.ref),P=esc(plab(PSEL)),also=sentTo(l).filter(k=>k!==PSEL);
   return`<div class="osd">${l?`<button class="b sm dark" type="button" data-open="${esc(l.id)}">Ouvrir le dossier</button>`:""}
 <span class="small">Chez <b style="color:var(--ink)">${P}</b>${also.length?` · aussi chez ${also.map(k=>esc(plab(k))).join(", ")}`:" uniquement"}</span></div>
-<label class="f">Statut chez le ${P}<select data-hs="${R}">${HS.map(([k,t])=>`<option value="${k}"${k===c.hs?" selected":""}>${t}</option>`).join("")}</select></label>
-${qForm(R,c,"Son prix")}
+${stB(R,c.hs,"Statut chez le "+P)}
+<div class="qw">${qForm(R,c,"Son prix")}</div>
 <label class="f">Réponse du ${P}<textarea data-hc="${R}" placeholder="Ce qu'il t'a répondu, par exemple sur WhatsApp">${esc(c.hc)}</textarea></label>
 <span class="small">Tu peux la noter à sa place. Il la verra dans son espace.</span>`};
 const caseHtml=(c,edit,own)=>{const R=esc(c.ref),ph=(c.captures||[]).filter(url);
   const px=+c.prix?eur(c.prix)+(c.pay?" · "+lab(PAY,c.pay):"")+(+c.recu?" · encaissé "+eur(c.recu):""):"";
-  const kv=[["Problème",c.prob],["Compte",c.compte],["Sanction depuis",c.depuis],["Appel fait",c.appel],["Usage",c.usage],["Source",c.canal?SRC(c.canal):""],["Prix",px],["Étape",lab(ET,c.etape)],["Reçu le",fr(c.sent_at)]].filter(x=>x[1]);
+  const kv=[["Problème",c.prob],["Compte",c.compte],["Sanction depuis",c.depuis],["Appel fait",c.appel],["Usage",c.usage],["Source",c.canal?SRC(c.canal):""],["Prix",px],["Étape",lab(ET,c.etape)],["Reçu le",fr(c.sent_at)]].filter(x=>x[1]&&!(edit&&["Appel fait","Usage"].includes(x[0])));
   return`<article class="cs"><div><h3>${esc(c.prenom||R)}<small>${R}</small><span class="chip">${esc(c.plat)}</span></h3><dl class="kv">${kv.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl>${c.resume?`<p>${esc(c.resume)}</p>`:""}${ph.length?`<div class="pshots">${ph.map(p=>`<img src="${esc(url(p))}" alt="Capture" data-big="${esc(url(p))}">`).join("")}</div>`:""}</div>
-  <div>${own?ownSide(c):edit?`<label class="f">Statut<select data-hs="${R}">${HS.map(([k,t])=>`<option value="${k}"${k===c.hs?" selected":""}>${t}</option>`).join("")}</select></label>${qForm(R,c,"Votre prix")}<span class="small" style="display:block;margin:-4px 0 10px">Quand vous acceptez le dossier, indiquez votre prix et le délai.</span><label class="f">Réponse<textarea data-hc="${R}" placeholder="Récupérable ? Infos manquantes ? Remarques ?">${esc(c.hc)}</textarea></label>`:`<span class="small">Réponse du partenaire</span><b>${esc(lab(HS,c.hs))}</b>${c.hc?`<p style="margin:0">« ${esc(c.hc)} »</p>`:`<span class="small">Pas encore de commentaire.</span>`}`}</div></article>`};
+  <div data-st="${esc(c.hs||"analyse")}">${own?ownSide(c):edit?`${stB(R,c.hs,"Votre réponse")}<div class="qw">${qForm(R,c,"Votre prix")}<span class="small qhint">Indiquez votre prix et le délai.</span></div><label class="f">Réponse<textarea data-hc="${R}" placeholder="Récupérable ? Infos manquantes ? Remarques ?">${esc(c.hc)}</textarea></label>`:`<span class="small">Réponse du partenaire</span><b>${esc(lab(HS,c.hs))}</b>${c.hc?`<p style="margin:0">« ${esc(c.hc)} »</p>`:`<span class="small">Pas encore de commentaire.</span>`}`}</div></article>`};
 const partner=async()=>{const pa=isPartner();
   $("pnote").textContent=pa?"Vos dossiers. Pour chacun, indiquez s'il est récupérable, le délai, les informations manquantes et le prix.":"Le partenaire voit le dossier, les captures, la source et le prix, jamais le téléphone ni l'e-mail. Les boutons et la réponse modifiable ne sont visibles que par vous.";
   let cs;
   if(pa)cs=PC;
   else{const cnt=k=>D.filter(l=>l.etape!=="perdu"&&((l.sent_at&&l.partner===k)||(SH[l.id]||[]).some(s=>s.partner===k))).length;$("ptabs").innerHTML=PARTS.map(([k,n])=>`<button class="fc${PSEL===k?" on":""}" type="button" data-pt="${k}">${n}<b>${cnt(k)}</b></button>`).join("");const{data:pcs,error:pe}=await sb.rpc("partner_cases_as",{p_code:PSEL});if(pe)return fail(pe);cs=pcs||[];OC=cs;await signAll(cs.flatMap(c=>c.captures||[]));}
   const own=!pa&&role()==="owner";
-  $("hlist").innerHTML=(cs.map(c=>caseHtml(c,pa,own)).join("")||'<div class="card empty">Aucun dossier pour le moment.</div>');
+  const td=cs.filter(c=>!c.hs||c.hs==="analyse"),fin=cs.filter(c=>["fait","echec","ko"].includes(c.hs)),mid=cs.filter(c=>!td.includes(c)&&!fin.includes(c)),H=a=>a.map(c=>caseHtml(c,pa,own)).join("");
+  $("hlist").innerHTML=((td.length?`<h2 class="pgh">À traiter <b>${td.length}</b></h2>${H(td)}`:"")+(mid.length?`<h2 class="pgh">En cours <b class="g">${mid.length}</b></h2>${H(mid)}`:"")+(fin.length?`<details class="pfin"><summary class="pgh">Terminés <b class="g">${fin.length}</b><span class="small">afficher</span></summary><div class="pfl">${H(fin)}</div></details>`:""))||'<div class="card empty">Aucun dossier pour le moment.</div>';
   if(PREV)$("hlist").querySelectorAll("select,textarea,input").forEach(x=>x.disabled=true)};
 
 // --- Fiche -----------------------------------------------------------------
@@ -1100,6 +1108,10 @@ document.addEventListener("paste",e=>{if(!cur)return;const fs=[...(e.clipboardDa
 $("drw").addEventListener("dragover",e=>{const z=e.target.closest("#drop");if(z){e.preventDefault();z.classList.add("over")}});
 $("drw").addEventListener("dragleave",e=>{const z=e.target.closest("#drop");if(z)z.classList.remove("over")});
 $("drw").addEventListener("drop",e=>{const z=e.target.closest("#drop");if(z){e.preventDefault();addImgs(e.dataTransfer.files)}});
+$("hlist").addEventListener("click",e=>{const b=e.target.closest("[data-hsv]");if(!b||PREV||b.classList.contains("on"))return;const side=b.closest("[data-st]"),v=b.dataset.hsv;side.dataset.st=v;
+  side.querySelectorAll("[data-hsv]").forEach(x=>{x.classList.toggle("on",x===b);x.setAttribute("aria-pressed",x===b)});
+  const s=side.querySelector("select[data-hs]");s.value=v;s.dispatchEvent(new Event("change",{bubbles:true}));
+  if(v==="ok"){const hp=side.querySelector("[data-hp]");if(hp&&!hp.value)setTimeout(()=>hp.focus(),50)}});
 $("hlist").addEventListener("change",async e=>{
   const qr=e.target.dataset.hp||e.target.dataset.hd;
   if(qr&&!PREV){const ow=!isPartner()&&role()==="owner";if(!ow&&!isPartner())return;const c=(ow?OC:PC).find(x=>x.ref===qr);if(!c)return;
