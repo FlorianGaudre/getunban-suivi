@@ -107,6 +107,9 @@ textarea{width:100%;min-height:80px;resize:vertical;line-height:1.5}
 .ph h1{font-size:22px;font-weight:700}
 .ph .sub{color:var(--mute);font-size:13.5px;flex-basis:100%;margin-top:-4px}
 .dpick{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.dpick label{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--mute)}.dpick input{min-height:36px;padding:4px 8px}
+.newv{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:70;display:none;align-items:center;gap:12px;padding:8px 8px 8px 16px;border-radius:12px;background:var(--ink);color:#fff;font-size:13.5px;font-weight:500;box-shadow:0 8px 24px rgba(0,0,0,.18);white-space:nowrap}.newv.on{display:flex}.newv .b{background:var(--or);border-color:var(--or);color:#fff}
+@media(min-width:900px){.newv{bottom:24px}}
+.mrg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}.mrg>div{border:1px solid var(--line);border-radius:10px;padding:8px 10px;display:grid;gap:2px;min-width:0}.mrg span{font-size:12px;color:var(--mute)}.mrg b{font-size:15px;overflow-wrap:anywhere}.mrg small{font-size:11.5px;color:var(--mute)}.mrg .m{border-color:var(--or)}.mrg .m b{color:var(--or)}
 .ph .r{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 
 /* Cartes chiffres */
@@ -466,7 +469,7 @@ dialog h2{font-size:17px;margin-bottom:14px}
   </aside>
 
   <div class="main">
-    <div class="mtop"><div class="logo"><i>G</i>GetUnban <b>Suivi</b></div><div class="r"><div class="seg sw hid" id="view2" role="group" aria-label="Je suis"><button type="button" data-as="owner">Florian</button><button type="button" data-as="setter">Thomas</button></div><select id="asv2" class="asv hid" aria-label="Voir comme" style="min-height:34px;padding:4px 6px;font-size:13px;max-width:78px"></select><button class="b ghost icon" id="logout2" type="button" aria-label="Déconnexion"><svg class="ic"><use href="#i-out"/></svg></button></div></div>
+    <div class="mtop"><div class="logo"><i>G</i>GetUnban <b>Suivi</b></div><div class="r"><div class="seg sw hid" id="view2" role="group" aria-label="Je suis"><button type="button" data-as="owner">Florian</button><button type="button" data-as="setter">Thomas</button></div><select id="asv2" class="asv hid" aria-label="Voir comme" style="min-height:34px;padding:4px 6px;font-size:13px;max-width:132px"></select><button class="b ghost icon" id="logout2" type="button" aria-label="Déconnexion"><svg class="ic"><use href="#i-out"/></svg></button></div></div>
     <div class="prevbar hid" id="prevbar"><span>Aperçu : tu vois exactement ce que voit <b id="prevl"></b>. Rien n'est modifiable ici.</span><button class="b sm" type="button" id="prevx">Revenir à ma vue</button></div>
 
     <main class="page" id="v-jour">
@@ -500,7 +503,7 @@ dialog h2{font-size:17px;margin-bottom:14px}
     </main>
 
     <main class="page hid" id="v-cpt">
-      <div class="ph"><h1>Comptabilité</h1><span class="sub">Visible par toi seul. Ce qui est rentré, ce que tu dois, ce qu'il te reste.</span><div class="r"><select id="cper" aria-label="Période"><option value="m0" selected>Ce mois-ci</option><option value="m1">Le mois dernier</option><option value="d30">30 derniers jours</option><option value="y0">Cette année</option><option value="all">Depuis le début</option></select></div></div>
+      <div class="ph"><h1>Comptabilité</h1><span class="sub">Visible par toi seul. Ce qui est rentré, ce que tu dois, ce qu'il te reste.</span><div class="r"><select id="cper" aria-label="Période"><option value="m0" selected>Ce mois-ci</option><option value="m1">Le mois dernier</option><option value="d30">30 derniers jours</option><option value="y0">Cette année</option><option value="all">Depuis le début</option></select><button class="b" id="cexp" type="button">Exporter</button></div></div>
       <div class="cwarn hid" id="cwarn"></div>
       <div class="kpis" id="ck"></div>
       <div class="cgrid" id="cg1">
@@ -556,7 +559,7 @@ dialog h2{font-size:17px;margin-bottom:14px}
 </div>
 
 <div class="scrim" id="scrim"></div><aside class="drw" id="drw" aria-label="Fiche du lead"></aside>
-<div class="toast" id="toast" role="status"></div>
+<div class="toast" id="toast" role="status"></div><div class="newv" id="newv" role="status"><span>Nouvelle version disponible</span><button type="button" class="b sm" id="newv-b">Recharger</button></div>
 <dialog id="lost"><h2>Pourquoi c'est perdu ?</h2><div class="col" id="lostb"></div><button class="b link" type="button" id="lostx">Annuler</button></dialog>
 <dialog id="nl" aria-labelledby="nl-h"><form id="nlf" novalidate><h2 id="nl-h">Nouveau lead</h2>
 <div class="nlg">
@@ -638,6 +641,8 @@ const load=async()=>{
   SH={};if(role()==="owner"){const{data:sh}=await sb.from("partner_shares").select("*");(sh||[]).filter(s=>PARTS.some(x=>x[0]===s.partner)).forEach(s=>(SH[s.lead_id]=SH[s.lead_id]||[]).push(s));const{data:pq}=await sb.from("partner_quotes").select("*");PQ={};(pq||[]).forEach(q=>(PQ[q.lead_id]=PQ[q.lead_id]||{})[q.partner]=q)}
 };
 let PQ={};
+const mrg=l=>{const p=pWho(l),q=qOf(l,p),c=CL[l.id]&&CL[l.id].partner_cost!=null?+CL[l.id].partner_cost:q&&q.price!=null?+q.price:null;if(!l.prix&&c==null)return"";
+  return`<div class="mrg"><div><span>Prix client</span><b>${l.prix?eur(l.prix):"—"}</b></div><div><span>Coût partenaire</span><b>${c!=null?eur(c):"pas encore donné"}</b>${q&&q.delai?`<small>${esc(q.delai)}</small>`:""}</div><div class="m"><span>Ta marge</span><b>${l.prix&&c!=null?eur(l.prix-c):"—"}</b><small>avant commissions</small></div></div>`};
 const qOf=(l,p)=>l&&PQ[l.id]&&PQ[l.id][p]||null;
 const qTxt=q=>q?[q.price!=null?eur(q.price):"",q.delai||""].filter(Boolean).join(", "):"";
 const qForm=(R,c,who)=>`<div class="qrow"><label class="f">${who} (€)<input type="number" min="0" step="1" inputmode="decimal" data-hp="${R}" value="${c.hp??""}" placeholder="ex. 400"></label><label class="f">Délai<input type="text" maxlength="200" data-hd="${R}" value="${esc(c.hd||"")}" placeholder="ex. 5 jours"></label></div>`;
@@ -815,7 +820,7 @@ const compta=async()=>{if(!owner())return;if(!CR||Date.now()-CLOADED>60e3)await 
   const ph=l=>CR.stripe_pct===null&&CR.stripe_fixed===null?"taux ?":eur2(stripeAuto(l)).replace(" €","");
   $("cin").innerHTML=c.paid.sort((x,y)=>ldate(y).localeCompare(ldate(x))).map(l=>{const cc=CL[l.id]||{},w=pWho(l),st=cc.pay_method==="stripe";
     return`<tr><td><a href="#compta" data-open="${esc(l.id)}"><b>${esc(l.prenom||"Sans prénom")}</b></a> <span class="mu">${esc(l.ref||"")}</span></td><td class="dt">${esc(fr(ldate(l)))}</td><td class="n">${eur2(l.recu)}${l.prix&&l.recu<l.prix?`<div class="mu" style="font-size:11.5px">sur ${eur2(l.prix)}</div>`:""}</td>
-    <td><select data-cm="${l.id}" aria-label="Mode de paiement"><option value=""${cc.pay_method?"":" selected"}>À choisir</option><option value="virement"${cc.pay_method==="virement"?" selected":""}>Virement</option><option value="stripe"${st?" selected":""}>Stripe</option></select></td>
+    <td><select data-cm="${l.id}" aria-label="Mode de paiement"><option value="virement"${st?"":" selected"}>Virement</option><option value="stripe"${st?" selected":""}>Stripe</option></select></td>
     <td class="n">${st?`<input type="number" min="0" step="0.01" data-cf="${l.id}" value="${cc.stripe_fee??""}" placeholder="${ph(l)}" aria-label="Frais Stripe">`:`<span class="mu">0 €</span>`}</td>
     <td class="n">${["cours","gagne"].includes(l.etape)?`<input type="number" min="0" step="0.01" data-rc="${l.id}" value="${cc.partner_cost??""}" title="${qCost(l)!=null?"Prix donné par le partenaire : "+eur(qCost(l)):""}" placeholder="${qCost(l)!=null?String(qCost(l)):l.etape==="gagne"?"à remplir":"si récupéré"}" class="${l.etape==="gagne"&&rKnown(l)==null?"miss":""}" aria-label="Coût de récupération">`:`<span class="mu">—</span>`}</td><td class="n"><b>${eur2((+l.recu||0)-stripeFee(l)-rCost(l))}</b></td></tr>`}).join("")||`<tr><td colspan="7" class="empty">Aucun encaissement sur cette période.</td></tr>`;
   const ls=D.filter(l=>(+l.recu||0)>0).sort((x,y)=>y.at-x.at);
@@ -838,6 +843,19 @@ const compta=async()=>{if(!owner())return;if(!CR||Date.now()-CLOADED>60e3)await 
 const csave=async(fn,msg)=>{const{error}=await fn;if(error)return fail(error);CLOADED=0;await compta();if(msg)toast(msg)};
 const lcUp=(id,patch)=>{CL[id]=Object.assign(CL[id]||{lead_id:id},patch);return sb.from("lead_compta").upsert(Object.assign({lead_id:id,updated_at:new Date().toISOString()},patch))};
 $("cper").addEventListener("change",()=>compta());
+let VSIG=null;const vsig=s=>{let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return h};
+const chkVer=async()=>{try{const r=await fetch(location.pathname+"?nv="+Date.now(),{cache:"no-store"});if(!r.ok)return;const s=vsig(await r.text());if(VSIG===null)VSIG=s;else if(s!==VSIG)$("newv").classList.add("on")}catch(_){}};
+$("newv-b").addEventListener("click",()=>location.replace(location.pathname+"?nv="+Date.now()+location.hash));
+chkVer();setInterval(chkVer,3e5);document.addEventListener("visibilitychange",()=>{if(!document.hidden)chkVer()});
+$("cexp").addEventListener("click",()=>{const R=crng($("cper").value),c=ccalc(R),inR=x=>x>=R[0]&&x<=R[1],n2=v=>(Math.round((+v||0)*100)/100).toString().replace(".",","),q=s=>`"${String(s??"").replace(/"/g,'""')}"`;
+  const nm=k=>({recup:"Prestataires récupération",media:"Media buyer"})[k]||(APPS.find(a=>a[0]===k)||[])[1]||(PARTS.some(p=>p[0]===k)?plab(k):k),cl=id=>{const l=D.find(x=>x.id===id);return l?(l.prenom||"Sans prénom")+" "+(l.ref||""):""};
+  const rows=[["Date","Type","Client ou libellé","Mode","Montant","Frais","Coût récupération","Net"]];
+  c.paid.slice().sort((a,b)=>ldate(a).localeCompare(ldate(b))).forEach(l=>{const f=stripeFee(l),r=rCost(l);rows.push([ldate(l),"Encaissement",(l.prenom||"Sans prénom")+" "+(l.ref||""),(CL[l.id]||{}).pay_method==="stripe"?"Stripe":"Virement",n2(l.recu),n2(f),n2(r),n2(l.recu-f-r)])});
+  CM.filter(m=>inR(m.at)).sort((a,b)=>a.at.localeCompare(b.at)).forEach(m=>{if(m.kind==="refund")rows.push([m.at,"Remboursement",cl(m.lead_id)||m.label||"","",n2(-m.amount),n2(m.fee),"",n2(-m.amount-(+m.fee||0))]);else if(m.kind==="expense")rows.push([m.at,"Frais",m.label||"","",n2(-m.amount),"","",n2(-m.amount)]);else if(m.kind==="payout")rows.push([m.at,"Paiement",nm(m.payee)+(m.label?" · "+m.label:""),"",n2(-m.amount),"","",n2(-m.amount)])});
+  if(c.pub)rows.push([R[0]==="0000"?"":R[0]+" au "+R[1],"Publicité","Meta et Google","",n2(-c.pub),"","",n2(-c.pub)]);
+  rows.push([],["Résumé"],["Encaissé",n2(c.brut)],["Frais Stripe",n2(-c.fees)],["Remboursements",n2(-c.refA-c.refF)],["Publicité",n2(-c.pub)],["Coût de récupération",n2(-c.rc)],["Commissions apporteurs",n2(-c.apT)],["Autres frais",n2(-c.exp)],["Bénéfice",n2(c.benef)],["Media buyer",n2(-c.media)],...PARTS.map(([k])=>[plab(k),n2(-(c.pt[k]||0))]),["Il te reste",n2(c.net)]);
+  const csv="﻿"+rows.map(r=>r.map(q).join(";")).join("\r\n"),a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
+  a.download="getunban-compta-"+(R[0]==="0000"?"tout":R[0].slice(0,7)===R[1].slice(0,7)?R[0].slice(0,7):R[0]+"_"+R[1])+".csv";document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);toast("Export téléchargé.")});
 $("v-cpt").addEventListener("change",e=>{const t=e.target;
   if(t.dataset.cm!==undefined)return csave(lcUp(t.dataset.cm,{pay_method:t.value||null}),"Mode de paiement enregistré.");
   if(t.dataset.cf!==undefined)return csave(lcUp(t.dataset.cf,{stripe_fee:num(t.value)}),"Frais Stripe enregistrés.");
@@ -936,9 +954,9 @@ const drawer=()=>{const l=D.find(x=>x.id===cur);if(!l)return;const x=nxt(l),a=ac
 <div class="sec"><h3>Le cas</h3><dl class="kv" style="margin:0"><dt>Problème</dt><dd>${esc(l.prob)}</dd>${FORM.filter(([k])=>fm[k]).map(([k,n])=>`<dt>${n}</dt><dd>${esc(k==="canal_premier"?SRC(fm[k]):fm[k])}</dd>`).join("")}<dt>Source</dt><dd>${esc(SRC(l.canal))}</dd><dt>E-mail</dt><dd>${esc(em)||"—"}</dd><dt>Reçu</dt><dd>${esc(hm(l.at))}${ago(l.at).startsWith("le ")?"":" · "+esc(ago(l.at))}</dd></dl></div>
 <div class="sec"><h3>Captures${cp.length?` · ${cp.length}`:""}</h3><label class="drop" id="drop"><b>+ Ajouter une capture</b><br>Glisse l'image, clique, ou colle-la avec Ctrl+V<input id="f-img" type="file" accept="image/*" multiple></label>
 ${cp.length?`<div class="shots">${cp.map(c=>`<figure class="shot"><button type="button" class="zb" data-zoom="${esc(c.path)}" aria-label="Agrandir"><img src="${esc(url(c.path))}" alt=""></button><button class="b link" type="button" data-del="${esc(c.id)}">Retirer</button></figure>`).join("")}</div>`:""}</div>
-${money?`<div class="sec"><h3>Offre</h3><div class="grid2"><label class="f">Prix (€)<input id="f-px" type="number" min="0" step="10" value="${esc(l.prix||"")}" style="width:7.5em"></label><div style="display:grid;gap:5px;font-size:12.5px;color:var(--mute);font-weight:500">Paiement<div class="seg" id="f-pay">${PAY.map(([k,n])=>`<button type="button" data-v="${k}" class="${k===l.pay?"on":""}">${n}</button>`).join("")}</div></div><label class="f">Encaissé (€)<input id="f-rc" type="number" min="0" step="10" value="${esc(l.recu||"")}" style="width:7.5em"></label></div>${l.prix?`<p class="small" style="margin:10px 0 0">${l.recu?"Encaissé "+eur(l.recu):"Rien encaissé"}${reste(l)?", reste "+eur(reste(l)):", tout est payé"}.</p>`:""}</div>`:""}
+${money?`<div class="sec"><h3>Offre</h3><div class="grid2"><label class="f">Prix (€)<input id="f-px" type="number" min="0" step="10" value="${esc(l.prix||"")}" style="width:7.5em"></label><div style="display:grid;gap:5px;font-size:12.5px;color:var(--mute);font-weight:500">Paiement<div class="seg" id="f-pay">${PAY.map(([k,n])=>`<button type="button" data-v="${k}" class="${k===l.pay?"on":""}">${n}</button>`).join("")}</div></div><label class="f">Encaissé (€)<input id="f-rc" type="number" min="0" step="10" value="${esc(l.recu||"")}" style="width:7.5em"></label></div>${owner()?mrg(l):""}${l.prix?`<p class="small" style="margin:10px 0 0">${l.recu?"Encaissé "+eur(l.recu):"Rien encaissé"}${reste(l)?", reste "+eur(reste(l)):", tout est payé"}.</p>`:""}</div>`:""}
 <div class="sec" id="sec-dos"><h3>Dossier partenaire</h3><textarea id="f-rs" placeholder="Un mot pour le partenaire (facultatif). Sans nom ni numéro." aria-label="Message au partenaire">${esc(l.resume)}</textarea>
-<div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center">${l.sent_at?`<span class="small">${esc(plab(l.partner))} · ${fr(l.sent_at)} · <b style="color:var(--ink)">${esc(lab(HS,l.hs))}</b>${l.hc?` · « ${esc(l.hc)} »`:""}</span>${(SH[l.id]||[]).map(x=>`<span class="small" style="flex-basis:100%">${esc(plab(x.partner))} · ${fr(x.sent_at)} · <b style="color:var(--ink)">${esc(lab(HS,x.hs))}</b>${x.hc?` · « ${esc(x.hc)} »`:""}</span>`).join("")}${(()=>{const rest=role()==="owner"?PARTS.filter(([k])=>k!==l.partner&&!(SH[l.id]||[]).some(x=>x.partner===k)):[];return rest.length?`<span style="flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px;align-items:center"><select id="f-pt2" aria-label="Autre partenaire">${rest.map(([k,n])=>`<option value="${k}">${esc(n)}</option>`).join("")}</select><button class="b" id="send2" type="button">Envoyer aussi au ${esc(rest[0][1])}</button></span>`:""})()}`:role()==="owner"?`<div class="pts" id="f-pts" role="group" aria-label="Partenaires">${PARTS.map(([k,n])=>`<label><input type="checkbox" value="${k}"${lastPs().includes(k)?" checked":""}>${esc(n)}</label>`).join("")}</div><button class="b dark" id="send" type="button">${sendLab(lastPs().length)}</button><span class="small" style="flex-basis:100%">Coche un ou plusieurs partenaires. Ils voient le dossier, sauf le téléphone et l'e-mail. Aucun ne voit la réponse des autres.</span>`:`<select id="f-pt" aria-label="Partenaire">${PARTS.map(([k,n])=>`<option value="${k}"${k===lastP()?" selected":""}>${n}</option>`).join("")}</select><button class="b dark" id="send" type="button">Envoyer le dossier</button><span class="small">Il verra tout le dossier, sauf le téléphone et l'e-mail.</span>`}</div></div>
+<div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center">${l.sent_at?`<span class="small">${esc(plab(l.partner))} · ${fr(l.sent_at)} · <b style="color:var(--ink)">${esc(lab(HS,l.hs))}</b>${l.hc?` · « ${esc(l.hc)} »`:""}</span>${(SH[l.id]||[]).map(x=>`<span class="small" style="flex-basis:100%">${esc(plab(x.partner))} · ${fr(x.sent_at)} · <b style="color:var(--ink)">${esc(lab(HS,x.hs))}</b>${x.hc?` · « ${esc(x.hc)} »`:""}</span>`).join("")}${(()=>{const rest=role()==="owner"?PARTS.filter(([k])=>k!==l.partner&&!(SH[l.id]||[]).some(x=>x.partner===k)):[];return rest.length?`<span style="flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px;align-items:center"><select id="f-pt2" aria-label="Autre partenaire">${rest.map(([k,n])=>`<option value="${k}">${esc(n)}</option>`).join("")}</select><button class="b" id="send2" type="button">Envoyer aussi au ${esc(rest[0][1])}</button></span>`:""})()}`:role()==="owner"&&PARTS.length>1?`<div class="pts" id="f-pts" role="group" aria-label="Partenaires">${PARTS.map(([k,n])=>`<label><input type="checkbox" value="${k}"${lastPs().includes(k)?" checked":""}>${esc(n)}</label>`).join("")}</div><button class="b dark" id="send" type="button">${sendLab(lastPs().length)}</button><span class="small" style="flex-basis:100%">Coche un ou plusieurs partenaires. Ils voient le dossier, sauf le téléphone et l'e-mail. Aucun ne voit la réponse des autres.</span>`:`${PARTS.length>1?`<select id="f-pt" aria-label="Partenaire">${PARTS.map(([k,n])=>`<option value="${k}"${k===lastP()?" selected":""}>${n}</option>`).join("")}</select>`:`<input type="hidden" id="f-pt" value="${PARTS[0][0]}">`}<button class="b dark" id="send" type="button">${PARTS.length>1?"Envoyer le dossier":"Envoyer au "+esc(PARTS[0][1])}</button><span class="small">Il verra tout le dossier, sauf le téléphone et l'e-mail.</span>`}</div></div>
 <div class="sec" style="border-bottom:0"><h3>Historique</h3><div id="hist">${histHtml(l)}</div></div>`;
   $("drw").scrollTop=keepScroll;if(!HIST[l.id])history_(l)};
 
@@ -998,7 +1016,7 @@ const act=async(l,r,why)=>{const s=snap(l);let p=null,msg="";
   if(r==="ko"){p={etape:"perdu",perte:"nonrecup",rd:""};msg="Dossier clos."}
   if(r==="perdu"){p={etape:"perdu",perte:why||"autre",rd:""};msg="Lead passé en Perdu ("+lab(PERTE,p.perte).toLowerCase()+")."}
   if(p&&await put(l,p,r))T(msg)};
-const setEtape=(l,v)=>{if(l.etape===v)return;const s=snap(l);
+const setEtape=(l,v)=>{if(l.etape===v)return;if(["cours","gagne"].includes(l.etape)&&!["cours","gagne","perdu"].includes(v)&&!confirm((l.prenom||"Ce lead")+" est "+(l.etape==="gagne"?"récupéré":"en récupération")+". Le remettre à l'étape « "+lab(ET,v)+" » ?")){all();return}const s=snap(l);
   put(l,REL.includes(v)?{etape:v,rn:0,rd:day(GAP[0])}:{etape:v,rd:""},"étape : "+v).then(ok=>ok&&toast((l.prenom||"Lead")+" → "+lab(ET,v)+".",async()=>{await put(l,s,"annulation");toast("Annulé.")}))};
 
 $("drw").addEventListener("click",async e=>{const l=cl();if(!l)return;
@@ -1023,7 +1041,7 @@ $("drw").addEventListener("change",async e=>{const l=cl();if(!l)return;const id=
   if(id==="f-img")return addImgs(e.target.files);
   if(id==="f-et")return setEtape(l,v);
   if(id==="f-pe")return put(l,{perte:v});if(id==="f-nt")return put(l,{notes:v});
-  if(id==="f-px")return put(l,{prix:+v||0});if(id==="f-rc")return put(l,{recu:+v||0});
+  if(id==="f-px")return put(l,{prix:+v||0});if(id==="f-rc"){if(l.prix&&+v>l.prix&&!confirm("Encaissé "+eur(+v)+", c'est plus que le prix ("+eur(l.prix)+"). C'est bien ça ?")){e.target.value=l.recu||"";return}return put(l,{recu:+v||0})}
   if(id==="f-rs")return put(l,{resume:v.trim()})});
 const askLost=l=>{LOST=l.id;$("lostb").innerHTML=PERTE.filter(p=>p[0]!=="nonrecup").map(([k,n])=>`<button class="b" type="button" data-why="${k}">${n}</button>`).join("");$("lost").showModal()};
 $("lost").addEventListener("click",e=>{const b=e.target.closest("[data-why]");if(b){$("lost").close();const l=D.find(x=>x.id===LOST);if(l)act(l,"perdu",b.dataset.why)}if(e.target.id==="lostx")$("lost").close()});
@@ -1152,7 +1170,7 @@ const start=async()=>{if(started)return;started=true;
   if(error||!p){showAuth("login");$("a-err").textContent="Ce compte n'a pas encore d'accès. Demande à Florian.";started=false;await sb.auth.signOut();return}
   ME=p;$("who").textContent=p.label;NAMES[user.id]=p.label;
   if(p.role!=="partner"){const{data:ps}=await sb.from("profiles").select("id,label");(ps||[]).forEach(x=>NAMES[x.id]=x.label)}
-  if(p.role==="owner"){PARTS.forEach(x=>{if(PTAG[x[0]]&&!x[1].endsWith(")"))x[1]+=" ("+PTAG[x[0]]+")"});fillAs();$("view").classList.remove("hid");$("view2").classList.remove("hid");$("asv").classList.remove("hid");$("asv2").classList.remove("hid");try{VIEW=localStorage.getItem("gu_view")==="setter"?"setter":"owner"}catch(_){}}
+  if(p.role==="owner"){PARTS.forEach(x=>{if(PTAG[x[0]]&&!x[1].endsWith(")"))x[1]+=" ("+PTAG[x[0]]+")"});fillAs();$("asv").classList.remove("hid");$("asv2").classList.remove("hid");VIEW="owner";}
   showView();
   $("v-auth").classList.add("hid");$("v-app").classList.remove("hid");
   await refresh();route();
