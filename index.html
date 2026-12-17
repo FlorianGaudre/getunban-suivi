@@ -283,7 +283,7 @@ button.kpi:hover{border-color:var(--mute)}
 .cases{display:grid;gap:14px}
 .cs{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);overflow:hidden}
 .cs>div{padding:18px 20px}
-.cs>div+div{border-left:1px solid var(--line);background:var(--hov);display:grid;gap:10px;align-content:start}
+.cs>div+div{margin:12px;border:1.5px solid var(--or);border-radius:12px;background:var(--panel);display:grid;gap:10px;align-content:start}
 .cs h3{font-size:16px;font-weight:700;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
 .cs h3 small{font-weight:400;color:var(--mute);font-size:13px}
 .cs p{margin:10px 0 0;white-space:pre-wrap}
@@ -397,7 +397,7 @@ dialog h2{font-size:17px;margin-bottom:14px}
   .tbl td{display:block;padding:0;border:0}
   .tbl .c-lead{grid-column:1/3}.tbl .c-st{grid-column:3;grid-row:1;text-align:right}
   .tbl .c-pf{grid-column:1/2}.tbl .c-src{grid-column:2/4}.tbl .c-nx{grid-column:1/4}
-  .cs{grid-template-columns:minmax(0,1fr)}.cs>div+div{border-left:0;border-top:1px solid var(--line)}
+  .cs{grid-template-columns:minmax(0,1fr)}.cs>div+div{margin:0 12px 12px}
   .kv{grid-template-columns:7.5em minmax(0,1fr)}
   .toast{bottom:auto;top:12px}
   .bar{grid-template-columns:110px minmax(0,1fr) 36px}
@@ -410,7 +410,7 @@ dialog h2{font-size:17px;margin-bottom:14px}
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="i-today" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
-  <symbol id="i-clock" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4h-4"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4h-4"/></symbol>
   <symbol id="i-euro" viewBox="0 0 24 24"><path d="M17.5 6.5A7 7 0 1 0 17.5 17.5M4 10.5h9M4 13.5h9"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
   <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
@@ -464,6 +464,7 @@ dialog h2{font-size:17px;margin-bottom:14px}
     <div class="me">
       <div class="u"><span id="who"></span></div>
       <div class="seg sw hid" id="view" role="group" aria-label="Je suis"><button type="button" data-as="owner">Florian</button><button type="button" data-as="setter">Thomas</button></div><select id="asv" class="asv hid" aria-label="Voir comme" style="width:100%;margin-top:8px"></select>
+      <button class="b ghost sm hid" id="nbtn" type="button" style="justify-content:flex-start;margin-top:8px"><svg class="ic"><use href="#i-bell"/></svg>Activer les notifications</button>
       <button class="b ghost sm" id="logout" type="button" style="justify-content:flex-start"><svg class="ic"><use href="#i-out"/></svg>Déconnexion</button>
     </div>
   </aside>
@@ -843,6 +844,22 @@ const compta=async()=>{if(!owner())return;if(!CR||Date.now()-CLOADED>60e3)await 
 const csave=async(fn,msg)=>{const{error}=await fn;if(error)return fail(error);CLOADED=0;await compta();if(msg)toast(msg)};
 const lcUp=(id,patch)=>{CL[id]=Object.assign(CL[id]||{lead_id:id},patch);return sb.from("lead_compta").upsert(Object.assign({lead_id:id,updated_at:new Date().toISOString()},patch))};
 $("cper").addEventListener("change",()=>compta());
+const MINE=new Set(),OWNQ={},TITLE=document.title;let NS=null,NUN=0;
+const nOn=()=>"Notification" in window&&Notification.permission==="granted";
+const nBtn=()=>{const b=$("nbtn");b.classList.toggle("hid",!("Notification" in window)||Notification.permission!=="default"||role()!=="owner")};
+$("nbtn").addEventListener("click",async()=>{try{const p=await Notification.requestPermission();nBtn();toast(p==="granted"?"Notifications activées.":"Notifications refusées. Tu peux les autoriser dans les réglages du navigateur.")}catch(_){}});
+let NEV=[];const nShow=(title,body,id)=>{NEV.push(title+" : "+body);if(document.hidden){NUN++;document.title="("+NUN+") "+TITLE}
+  if(nOn()&&document.hidden)try{const n=new Notification(title,{body,tag:"gu-"+id+"-"+title});n.onclick=()=>{window.focus();n.close();if(D.some(l=>l.id===id))openL(id)}}catch(_){}};
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&NUN){NUN=0;document.title=TITLE}});
+const nCheck=async()=>{if(role()!=="owner"||PREV)return;
+  const[a,c]=await Promise.all([sb.from("leads").select("id,prenom,plat,hs,hc,updated_by"),sb.from("partner_quotes").select("lead_id,partner,price,delai")]);if(a.error||c.error)return;
+  const m={},q={};(a.data||[]).forEach(l=>m[l.id]={n:l.prenom||"Sans prénom",p:l.plat||"",hs:l.hs||"",r:(l.hs||"")+"|"+(l.hc||""),by:l.updated_by});(c.data||[]).forEach(x=>q[x.lead_id+x.partner]={id:x.lead_id,v:x.price+"|"+(x.delai||""),price:x.price,delai:x.delai});
+  if(NS){const me=ME&&ME.id;
+    for(const id in m){const o=NS.m[id],l=m[id];
+      if(!o){if(!MINE.has(id))nShow("Nouveau lead",l.n+(l.p?" · "+l.p:""),id)}
+      else if(o.r!==l.r&&l.by&&l.by!==me&&l.hs)nShow("Le partenaire a répondu",l.n+" : "+lab(HS,l.hs),id)}
+    for(const k in q){const o=NS.q[k],x=q[k];if((!o||o.v!==x.v)&&OWNQ[k]!==x.v&&(x.price!=null||x.delai)){const l=m[x.id];nShow("Prix du partenaire",(l?l.n+" : ":"")+[x.price!=null?eur(x.price):"",x.delai||""].filter(Boolean).join(", "),x.id)}}}
+  NS={m,q};if(NEV.length&&!document.hidden)toast(NEV.length>1?NEV.length+" nouveautés. "+NEV.join(" · "):NEV[0]);NEV=[]};
 let VSIG=null;const vsig=s=>{let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return h};
 const chkVer=async()=>{try{const r=await fetch(location.pathname+"?nv="+Date.now(),{cache:"no-store"});if(!r.ok)return;const s=vsig(await r.text());if(VSIG===null)VSIG=s;else if(s!==VSIG)$("newv").classList.add("on")}catch(_){}};
 $("newv-b").addEventListener("click",()=>location.replace(location.pathname+"?nv="+Date.now()+location.hash));
@@ -1069,7 +1086,7 @@ $("nlf").addEventListener("submit",async e=>{e.preventDefault();const v=id=>$(id
   const b=$("n-ok");b.disabled=true;
   const{data,error}=await sb.from("leads").insert(row).select().single();b.disabled=false;
   if(error){err("Enregistrement impossible : "+error.message);return}
-  D.unshift(norm(data));$("nl").close();all();openL(data.id);toast("Lead ajouté ("+data.ref+").")});
+  MINE.add(data.id);D.unshift(norm(data));$("nl").close();all();openL(data.id);toast("Lead ajouté ("+data.ref+").")});
 $("hlist").addEventListener("click",async e=>{const i=e.target.closest("[data-big]");if(i){$("zimg").src=i.dataset.big;$("zoom").showModal()}});
 
 const shrink=f=>new Promise((ok,ko)=>{const r=new FileReader();r.onerror=ko;r.onload=()=>{const im=new Image();im.onerror=ko;im.onload=()=>{const k=Math.min(1,1400/Math.max(im.width,im.height));const c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);c.toBlob(b=>b?ok(b):ko(new Error("image illisible")),"image/jpeg",.8)};im.src=r.result};r.readAsDataURL(f)});
@@ -1088,7 +1105,7 @@ $("hlist").addEventListener("change",async e=>{
   if(qr&&!PREV){const ow=!isPartner()&&role()==="owner";if(!ow&&!isPartner())return;const c=(ow?OC:PC).find(x=>x.ref===qr);if(!c)return;
     if(e.target.dataset.hp!==undefined){const v=e.target.value.trim();c.hp=v===""?null:Math.max(0,+v)}else c.hd=e.target.value.trim();
     const{error}=ow?await sb.rpc("partner_quote_as",{p_code:PSEL,p_ref:c.ref,p_price:c.hp,p_delai:c.hd}):await sb.rpc("partner_quote",{p_ref:c.ref,p_price:c.hp,p_delai:c.hd});if(error)return fail(error);
-    if(ow){const l=leadOf(c.ref);if(l){(PQ[l.id]=PQ[l.id]||{})[PSEL]={lead_id:l.id,partner:PSEL,price:c.hp,delai:c.hd||null}}}
+    if(ow){const l=leadOf(c.ref);if(l)OWNQ[l.id+PSEL]=c.hp+"|"+(c.hd||"");if(l){(PQ[l.id]=PQ[l.id]||{})[PSEL]={lead_id:l.id,partner:PSEL,price:c.hp,delai:c.hd||null}}}
     return toast(ow?"Prix du "+plab(PSEL)+" enregistré.":"Enregistré.")}
   if(!isPartner()&&!PREV&&role()==="owner"){const ref=e.target.dataset.hs||e.target.dataset.hc;const c=OC.find(x=>x.ref===ref);if(!c)return;const pt=PSEL;
     if(e.target.dataset.hs)c.hs=e.target.value;else c.hc=e.target.value.trim();
@@ -1174,8 +1191,9 @@ const start=async()=>{if(started)return;started=true;
   showView();
   $("v-auth").classList.add("hid");$("v-app").classList.remove("hid");
   await refresh();route();
-  if(!isPartner()){let t;chan=sb.channel("leads").on("postgres_changes",{event:"*",schema:"public",table:"leads"},()=>{clearTimeout(t);t=setTimeout(()=>{if(!cur)refresh()},800)}).subscribe()}
-  setInterval(()=>{if(!cur&&!document.querySelector("dialog[open]")&&document.activeElement!==$("q"))refresh()},60000)};
+  if(!isPartner()){let t;chan=sb.channel("leads").on("postgres_changes",{event:"*",schema:"public",table:"leads"},()=>{clearTimeout(t);t=setTimeout(()=>{nCheck();if(!cur)refresh()},800)}).subscribe()}
+  setInterval(()=>{if(!cur&&!document.querySelector("dialog[open]")&&document.activeElement!==$("q"))refresh()},60000);
+  if(role()==="owner"){nCheck();setInterval(nCheck,30000);nBtn()}};
 
 $("f-login").addEventListener("submit",async e=>{e.preventDefault();$("a-err").textContent="";
   const{error}=await sb.auth.signInWithPassword({email:$("a-mail").value.trim(),password:$("a-pass").value});
