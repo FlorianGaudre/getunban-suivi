@@ -573,7 +573,7 @@ dialog h2{font-size:17px;margin-bottom:14px}
 <label class="f">Plateforme<select id="n-pf"></select></label>
 <label class="f">Problème<select id="n-pb"></select></label>
 <label class="f">Source<select id="n-src"></select></label>
-<label class="f" id="n-rcw">Recommandé par<input id="n-rc" autocomplete="off" placeholder="Facultatif"></label>
+<label class="f" id="n-rcw">Recommandé par<input id="n-rc" autocomplete="off" placeholder="Facultatif"></label><label class="f hid" id="n-sow">Précise la source<input id="n-so" autocomplete="off" placeholder="Ex. salon, ancien client, TikTok…"></label>
 <label class="f full">E-mail<input id="n-em" type="email" autocomplete="off" placeholder="Facultatif"></label>
 <label class="f full">Notes<textarea id="n-nt" placeholder="Ce qu'on sait déjà sur son cas (facultatif)"></textarea></label>
 </div>
@@ -979,7 +979,7 @@ const pPoll=async()=>{if(!isPartner()||PREV)return;const{data,error}=await sb.rp
 $("pnbtn").addEventListener("click",async()=>{try{const p=await Notification.requestPermission();$("pnbtn").classList.add("hid");beep();toast(p==="granted"?"Notifications activées.":"Notifications refusées. Vous pouvez les autoriser dans les réglages du navigateur.")}catch(_){}});
 
 // --- Fiche -----------------------------------------------------------------
-const FORM=[["reco","Recommandé par"],["anciennete","Sanction depuis"],["appel","Appel fait"],["usage","Usage"],["budget","Budget"],["utm_campaign","Campagne"],["canal_premier","Première source"]];
+const FORM=[["reco","Recommandé par"],["src_note","Précision source"],["anciennete","Sanction depuis"],["appel","Appel fait"],["usage","Usage"],["budget","Budget"],["utm_campaign","Campagne"],["canal_premier","Première source"]];
 const actLabel=a=>ACT[a]||(a.startsWith("étape : ")?"Étape : "+lab(ET,a.slice(8)):a.replace(/^./,m=>m.toUpperCase()));
 const histHtml=l=>{const h=HIST[l.id];if(!h)return'<p class="small" style="margin:0">Chargement…</p>';
   const who=a=>a.as_setter?"Thomas":NAMES[a.actor]||"";
@@ -1116,12 +1116,12 @@ $("zoom").addEventListener("click",()=>$("zoom").close());
 // Ajout manuel d'un lead (recommandations, appels…)
 const NPF=["Instagram","Facebook","TikTok","Snapchat","Chaîne YouTube","WhatsApp","Business Manager","Compte publicitaire","Reddit","Autre"];
 const NPB=["Compte banni","Compte suspendu","Compte désactivé","Compte piraté","Chaîne YouTube supprimée","Chaîne YouTube suspendue","Restriction publicitaire","Compte inaccessible / autre"];
-const NSRC=[["recommandation","Recommandation"],["whatsapp/groupe","Groupes WhatsApp"],["reseaux","Réseaux sociaux"],["appel","Appel ou message direct"],["autre","Autre"]];
+const NSRC=[["recommandation","Recommandation"],["meta_ads","Publicité Meta"],["whatsapp/groupe","Groupes WhatsApp"],["reseaux","Réseaux sociaux"],["appel","Appel ou message direct"],["autre","Autre"]];
 const o_=(v,t)=>`<option value="${esc(v)}">${esc(t)}</option>`;
 $("n-pf").innerHTML=o_("","À préciser")+NPF.map(x=>o_(x,x)).join("");
 $("n-pb").innerHTML=o_("","À préciser")+NPB.map(x=>o_(x,x)).join("");
 $("n-src").innerHTML=NSRC.map(([k,n])=>o_(k,n)).join("");
-const rcTog=()=>$("n-rcw").classList.toggle("hid",$("n-src").value!=="recommandation");
+const rcTog=()=>{$("n-rcw").classList.toggle("hid",$("n-src").value!=="recommandation");$("n-sow").classList.toggle("hid",$("n-src").value!=="autre")};
 $("n-src").addEventListener("change",rcTog);
 const addOpen=()=>{$("nlf").reset();$("n-err").textContent="";rcTog();closeL();$("nl").showModal();setTimeout(()=>$("n-pr").focus(),30)};
 document.addEventListener("click",e=>{if(e.target.closest("[data-add]"))addOpen()});
@@ -1130,7 +1130,7 @@ $("nlf").addEventListener("submit",async e=>{e.preventDefault();const v=id=>$(id
   const d=digits(v("n-tel"));if(d.length<9){err("Indique un numéro de téléphone valide.");return $("n-tel").focus()}
   const em=v("n-em");if(em&&!/^\S+@\S+\.\S+$/.test(em)){err("L'e-mail n'a pas l'air correct.");return $("n-em").focus()}
   const dup=D.find(l=>digits(l.tel)===d);if(dup){$("nl").close();openL(dup.id);return toast("Ce numéro existe déjà ("+dup.ref+"). Fiche ouverte.")}
-  const src=$("n-src").value,form={import:"manuel"};if(src==="recommandation"&&v("n-rc"))form.reco=v("n-rc");
+  const src=$("n-src").value,form={import:"manuel"};if(src==="recommandation"&&v("n-rc"))form.reco=v("n-rc");if(src==="autre"&&v("n-so"))form.src_note=v("n-so");
   const row={prenom:v("n-pr"),tel:"+"+d,email:em,plat:$("n-pf").value,prob:$("n-pb").value,canal:src,form,notes:v("n-nt"),etape:"nouveau"};
   const b=$("n-ok");b.disabled=true;
   const{data,error}=await sb.from("leads").insert(row).select().single();b.disabled=false;
