@@ -868,23 +868,24 @@ document.addEventListener("pointerdown",()=>{try{if(!ACX)ACX=new(window.AudioCon
 let NEV=[];const nShow=(title,body,id)=>{NEV.push(title+" : "+body);if(document.hidden){NUN++;document.title="("+NUN+") "+TITLE}
   if(nOn()&&document.hidden)try{const n=new Notification(title,{body,tag:"gu-"+id+"-"+title});n.onclick=()=>{window.focus();n.close();if(D.some(l=>l.id===id))openL(id)}}catch(_){}};
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&NUN){NUN=0;document.title=TITLE}});
-let PLAST=null,PSEEN=(()=>{try{return JSON.parse(localStorage.gu_pseen||"null")}catch(_){return null}})();
+let PLAST=null,PSEEN=(()=>{try{return JSON.parse(localStorage.gu_pseen2||"null")}catch(_){return null}})();
 const pDot=()=>{const u=new Set();if(PLAST&&PSEEN)for(const k in PLAST)if(PLAST[k]!==PSEEN[k])u.add(k.slice(1,37));const n=u.size;[$("r-pa"),$("mr-pa")].forEach(e=>{e.textContent=n||"";e.classList.toggle("hid",!n)})};
 const pUnread=id=>{if(!PLAST||!PSEEN)return"";let m="",h="",q="";for(const k in PLAST)if(k.slice(1,37)===id&&PLAST[k]!==PSEEN[k]){if(k[0]==="m")m="Nouveau message";else if(k[0]==="h")h="Nouvelle réponse";else q="Nouveau prix"}return m||h||q};
-const pSeenLead=id=>{if(!PLAST||!PSEEN)return;for(const k in PLAST)if(k.slice(1,37)===id)PSEEN[k]=PLAST[k];try{localStorage.gu_pseen=JSON.stringify(PSEEN)}catch(_){}pDot()};
-const pSeen=()=>{if(!PLAST)return;PSEEN=PLAST;try{localStorage.gu_pseen=JSON.stringify(PSEEN)}catch(_){}pDot()};
+const pSeenLead=id=>{if(!PLAST||!PSEEN)return;for(const k in PLAST)if(k.slice(1,37)===id)PSEEN[k]=PLAST[k];try{localStorage.gu_pseen2=JSON.stringify(PSEEN)}catch(_){}pDot()};
+const pSeen=()=>{if(!PLAST)return;PSEEN=PLAST;try{localStorage.gu_pseen2=JSON.stringify(PSEEN)}catch(_){}pDot()};
 const nCheck=async()=>{if(role()!=="owner"||PREV)return;
-  const[a,c,ci,pmq]=await Promise.all([sb.from("leads").select("id,prenom,plat,hs,hc,updated_by"),sb.from("partner_quotes").select("lead_id,partner,price,delai"),sb.from("captures").select("id,lead_id").eq("src","client"),sb.from("partner_msgs").select("id,lead_id,partner,body").eq("from_owner",false)]);if(a.error||c.error)return;const pmr=pmq.error?null:(pmq.data||[]);const cc=new Set((ci.data||[]).map(x=>x.id));let cnew=0;
-  const m={},q={};(a.data||[]).forEach(l=>m[l.id]={n:l.prenom||"Sans prénom",p:l.plat||"",hs:l.hs||"",r:(l.hs||"")+"|"+(l.hc||""),by:l.updated_by});(c.data||[]).forEach(x=>q[x.lead_id+x.partner]={id:x.lead_id,v:x.price+"|"+(x.delai||""),price:x.price,delai:x.delai});
+  const[a,c,ci,pmq,shq]=await Promise.all([sb.from("leads").select("id,prenom,plat,hs,hc,p_upd"),sb.from("partner_quotes").select("lead_id,partner,price,delai,p_upd"),sb.from("captures").select("id,lead_id").eq("src","client"),sb.from("partner_msgs").select("id,lead_id,partner,body").eq("from_owner",false),sb.from("partner_shares").select("lead_id,partner,hs,p_upd").not("p_upd","is",null)]);const shr=shq.error?[]:(shq.data||[]);if(a.error||c.error)return;const pmr=pmq.error?null:(pmq.data||[]);const cc=new Set((ci.data||[]).map(x=>x.id));let cnew=0;
+  const m={},q={};(a.data||[]).forEach(l=>m[l.id]={n:l.prenom||"Sans prénom",p:l.plat||"",hs:l.hs||"",pu:l.p_upd||""});(c.data||[]).forEach(x=>q[x.lead_id+x.partner]={id:x.lead_id,price:x.price,delai:x.delai,pu:x.p_upd||""});const sh={};shr.forEach(x=>sh[x.lead_id+x.partner]={id:x.lead_id,hs:x.hs||"",pu:x.p_upd});
   if(NS){const me=ME&&ME.id;
     for(const id in m){const o=NS.m[id],l=m[id];
       if(!o){if(!MINE.has(id))nShow("Nouveau lead",l.n+(l.p?" · "+l.p:""),id)}
-      else if(o.r!==l.r&&l.by&&l.by!==me&&l.hs)nShow("Le partenaire a répondu",l.n+" : "+lab(HS,l.hs),id)}
-    for(const k in q){const o=NS.q[k],x=q[k];if((!o||o.v!==x.v)&&OWNQ[k]!==x.v&&(x.price!=null||x.delai)){const l=m[x.id];nShow("Prix du partenaire",(l?l.n+" : ":"")+[x.price!=null?eur(x.price):"",x.delai||""].filter(Boolean).join(", "),x.id)}}
+      else if(l.pu&&o.pu!==l.pu)nShow("Le partenaire a répondu",l.n+(l.hs?" : "+lab(HS,l.hs):""),id)}
+    if(NS.sh)for(const k in sh){const o=NS.sh[k],x=sh[k];if(!o||o.pu!==x.pu){const l=m[x.id];nShow("Le partenaire a répondu",(l?l.n:"")+(x.hs?" : "+lab(HS,x.hs):""),x.id)}}
+    for(const k in q){const o=NS.q[k],x=q[k];if(x.pu&&(!o||o.pu!==x.pu)&&(x.price!=null||x.delai)){const l=m[x.id];nShow("Prix du partenaire",(l?l.n+" : ":"")+[x.price!=null?eur(x.price):"",x.delai||""].filter(Boolean).join(", "),x.id)}}
     if(NS.pm&&pmr)pmr.forEach(x=>{if(!NS.pm.has(x.id)){const l=m[x.lead_id];nShow("Message du "+plab(x.partner),(l?l.n+" : ":"")+x.body.slice(0,80),x.lead_id)}});
     if(NS.c&&!ci.error){const g={};(ci.data||[]).forEach(x=>{if(!NS.c.has(x.id))g[x.lead_id]=(g[x.lead_id]||0)+1});for(const id in g){cnew++;const l=m[id];nShow("Captures reçues",(l?l.n+", ":"")+g[id]+" image"+(g[id]>1?"s":""),id)}}}
-  const S={};for(const id in m)if(m[id].hs&&m[id].by&&m[id].by!==(ME&&ME.id))S["h"+id]=m[id].r;for(const k in q)if(OWNQ[k]!==q[k].v&&(q[k].price!=null||q[k].delai))S["q"+k]=q[k].v;if(pmr)pmr.forEach(x=>{const k="m"+x.lead_id+x.partner;S[k]=(S[k]||0)+1});PLAST=S;if(!PSEEN)pSeen();else pDot();if(V==="pa"&&NEV.length&&!PREV&&![...document.querySelectorAll("#hlist textarea,#hlist input")].some(x=>x===document.activeElement||(x.dataset.msg!==undefined&&x.value)))partner();
-  NS={m,q,c:ci.error?NS&&NS.c:cc,pm:pmr?new Set(pmr.map(x=>x.id)):NS&&NS.pm};if(cnew&&!cur)refresh();if(NEV.length)beep();if(NEV.length&&!document.hidden)toast(NEV.length>1?NEV.length+" nouveautés. "+NEV.join(" · "):NEV[0]);NEV=[]};
+  const S={};for(const id in m)if(m[id].pu)S["h"+id]=m[id].pu;for(const k in sh)S["h"+k]=sh[k].pu;for(const k in q)if(q[k].pu)S["q"+k]=q[k].pu;if(pmr)pmr.forEach(x=>{const k="m"+x.lead_id+x.partner;S[k]=(S[k]||0)+1});PLAST=S;if(!PSEEN)pSeen();else pDot();if(V==="pa"&&NEV.length&&!PREV&&![...document.querySelectorAll("#hlist textarea,#hlist input")].some(x=>x===document.activeElement||(x.dataset.msg!==undefined&&x.value)))partner();
+  NS={m,q,sh,c:ci.error?NS&&NS.c:cc,pm:pmr?new Set(pmr.map(x=>x.id)):NS&&NS.pm};if(cnew&&!cur)refresh();if(NEV.length)beep();if(NEV.length&&!document.hidden)toast(NEV.length>1?NEV.length+" nouveautés. "+NEV.join(" · "):NEV[0]);NEV=[]};
 let VSIG=null;const vsig=s=>{let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return h};
 const chkVer=async()=>{try{const r=await fetch(location.pathname+"?nv="+Date.now(),{cache:"no-store"});if(!r.ok)return;const s=vsig(await r.text());if(VSIG===null)VSIG=s;else if(s!==VSIG)$("newv").classList.add("on")}catch(_){}};
 $("newv-b").addEventListener("click",()=>location.replace(location.pathname+"?nv="+Date.now()+location.hash));
