@@ -870,6 +870,8 @@ let NEV=[];const nShow=(title,body,id)=>{NEV.push(title+" : "+body);if(document.
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&NUN){NUN=0;document.title=TITLE}});
 let PLAST=null,PSEEN=(()=>{try{return JSON.parse(localStorage.gu_pseen||"null")}catch(_){return null}})();
 const pDot=()=>{const u=new Set();if(PLAST&&PSEEN)for(const k in PLAST)if(PLAST[k]!==PSEEN[k])u.add(k.slice(1,37));const n=u.size;[$("r-pa"),$("mr-pa")].forEach(e=>{e.textContent=n||"";e.classList.toggle("hid",!n)})};
+const pUnread=id=>{if(!PLAST||!PSEEN)return"";let m="",h="",q="";for(const k in PLAST)if(k.slice(1,37)===id&&PLAST[k]!==PSEEN[k]){if(k[0]==="m")m="Nouveau message";else if(k[0]==="h")h="Nouvelle réponse";else q="Nouveau prix"}return m||h||q};
+const pSeenLead=id=>{if(!PLAST||!PSEEN)return;for(const k in PLAST)if(k.slice(1,37)===id)PSEEN[k]=PLAST[k];try{localStorage.gu_pseen=JSON.stringify(PSEEN)}catch(_){}pDot()};
 const pSeen=()=>{if(!PLAST)return;PSEEN=PLAST;try{localStorage.gu_pseen=JSON.stringify(PSEEN)}catch(_){}pDot()};
 const nCheck=async()=>{if(role()!=="owner"||PREV)return;
   const[a,c,ci,pmq]=await Promise.all([sb.from("leads").select("id,prenom,plat,hs,hc,updated_by"),sb.from("partner_quotes").select("lead_id,partner,price,delai"),sb.from("captures").select("id,lead_id").eq("src","client"),sb.from("partner_msgs").select("id,lead_id,partner,body").eq("from_owner",false)]);if(a.error||c.error)return;const pmr=pmq.error?null:(pmq.data||[]);const cc=new Set((ci.data||[]).map(x=>x.id));let cnew=0;
@@ -881,7 +883,7 @@ const nCheck=async()=>{if(role()!=="owner"||PREV)return;
     for(const k in q){const o=NS.q[k],x=q[k];if((!o||o.v!==x.v)&&OWNQ[k]!==x.v&&(x.price!=null||x.delai)){const l=m[x.id];nShow("Prix du partenaire",(l?l.n+" : ":"")+[x.price!=null?eur(x.price):"",x.delai||""].filter(Boolean).join(", "),x.id)}}
     if(NS.pm&&pmr)pmr.forEach(x=>{if(!NS.pm.has(x.id)){const l=m[x.lead_id];nShow("Message du "+plab(x.partner),(l?l.n+" : ":"")+x.body.slice(0,80),x.lead_id)}});
     if(NS.c&&!ci.error){const g={};(ci.data||[]).forEach(x=>{if(!NS.c.has(x.id))g[x.lead_id]=(g[x.lead_id]||0)+1});for(const id in g){cnew++;const l=m[id];nShow("Captures reçues",(l?l.n+", ":"")+g[id]+" image"+(g[id]>1?"s":""),id)}}}
-  const S={};for(const id in m)if(m[id].hs&&m[id].by&&m[id].by!==(ME&&ME.id))S["h"+id]=m[id].r;for(const k in q)if(OWNQ[k]!==q[k].v&&(q[k].price!=null||q[k].delai))S["q"+k]=q[k].v;if(pmr)pmr.forEach(x=>{const k="m"+x.lead_id+x.partner;S[k]=(S[k]||0)+1});PLAST=S;if(!PSEEN)pSeen();else if(V==="pa"&&!document.hidden)pSeen();else pDot();
+  const S={};for(const id in m)if(m[id].hs&&m[id].by&&m[id].by!==(ME&&ME.id))S["h"+id]=m[id].r;for(const k in q)if(OWNQ[k]!==q[k].v&&(q[k].price!=null||q[k].delai))S["q"+k]=q[k].v;if(pmr)pmr.forEach(x=>{const k="m"+x.lead_id+x.partner;S[k]=(S[k]||0)+1});PLAST=S;if(!PSEEN)pSeen();else pDot();if(V==="pa"&&NEV.length&&!PREV&&![...document.querySelectorAll("#hlist textarea,#hlist input")].some(x=>x===document.activeElement||(x.dataset.msg!==undefined&&x.value)))partner();
   NS={m,q,c:ci.error?NS&&NS.c:cc,pm:pmr?new Set(pmr.map(x=>x.id)):NS&&NS.pm};if(cnew&&!cur)refresh();if(NEV.length)beep();if(NEV.length&&!document.hidden)toast(NEV.length>1?NEV.length+" nouveautés. "+NEV.join(" · "):NEV[0]);NEV=[]};
 let VSIG=null;const vsig=s=>{let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return h};
 const chkVer=async()=>{try{const r=await fetch(location.pathname+"?nv="+Date.now(),{cache:"no-store"});if(!r.ok)return;const s=vsig(await r.text());if(VSIG===null)VSIG=s;else if(s!==VSIG)$("newv").classList.add("on")}catch(_){}};
@@ -950,7 +952,7 @@ ${stB(R,c.hs,"Statut chez le "+P)}
 const caseHtml=(c,edit,own)=>{const R=esc(c.ref),ph=(c.captures||[]).filter(url);
   const px=+c.prix?eur(c.prix)+(c.pay?" · "+lab(PAY,c.pay):"")+(+c.recu?" · encaissé "+eur(c.recu):""):"";
   const kv=[["Problème",c.prob],["Compte",c.compte],["Sanction depuis",c.depuis],["Appel fait",c.appel],["Usage",c.usage],["Source",c.canal?SRC(c.canal):""],["Prix",px],["Étape",lab(ET,c.etape)],["Reçu le",fr(c.sent_at)]].filter(x=>x[1]&&!(edit&&["Appel fait","Usage"].includes(x[0])));
-  const fl=edit?pFlag(c):"";
+  const ol=own&&!PREV?leadOf(c.ref):null,fl=edit?pFlag(c):ol?pUnread(ol.id):"";
   return`<article class="cs" data-ref="${R}"><div><h3>${esc(c.prenom||R)}<small>${R}</small><span class="chip">${esc(c.plat)}</span>${fl?`<span class="rnew">${fl}</span>`:""}</h3><dl class="kv">${kv.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl>${c.resume?`<p>${esc(c.resume)}</p>`:""}${ph.length?`<div class="pshots">${ph.map(p=>`<img src="${esc(url(p))}" alt="Capture" data-big="${esc(url(p))}">`).join("")}</div>`:""}</div>
   <div data-st="${esc(c.hs||"analyse")}">${own?ownSide(c):edit?`${stB(R,c.hs,"Votre réponse")}<div class="qw">${qForm(R,c,"Votre prix")}<span class="small qhint">Indiquez votre prix et le délai.</span></div><label class="f">Réponse<textarea data-hc="${R}" placeholder="Récupérable ? Infos manquantes ? Remarques ?">${esc(c.hc)}</textarea></label>${thr(R,c.msgs,true)}`:`<span class="small">Réponse du partenaire</span><b>${esc(lab(HS,c.hs))}</b>${c.hc?`<p style="margin:0">« ${esc(c.hc)} »</p>`:`<span class="small">Pas encore de commentaire.</span>`}`}</div></article>`};
 const partner=async()=>{const pa=isPartner();
@@ -963,6 +965,7 @@ const partner=async()=>{const pa=isPartner();
   $("hlist").innerHTML=((td.length?`<h2 class="pgh">À traiter <b>${td.length}</b></h2>${H(td)}`:"")+(mid.length?`<h2 class="pgh">En cours <b class="g">${mid.length}</b></h2>${H(mid)}`:"")+(fin.length?`<details class="pfin"><summary class="pgh">Terminés <b class="g">${fin.length}</b><span class="small">afficher</span></summary><div class="pfl">${H(fin)}</div></details>`:""))||'<div class="card empty">Aucun dossier pour le moment.</div>';
   if(PREV)$("hlist").querySelectorAll("select,textarea,input,[data-msgs]").forEach(x=>x.disabled=true);
   if(pa&&!PREV){if(!PSN){PSN={};cs.forEach(c=>PSN[c.ref]=pSig(c));pSave()}pCount();$("pnbtn").classList.toggle("hid",!("Notification" in window)||Notification.permission!=="default")}};
+document.addEventListener("pointerdown",e=>{const a=e.target.closest&&e.target.closest("article.cs[data-ref]");if(!a||isPartner()||PREV||role()!=="owner")return;const l=leadOf(a.dataset.ref);if(!l||!pUnread(l.id))return;pSeenLead(l.id);const r=a.querySelector(".rnew");if(r)r.remove()});
 document.addEventListener("pointerdown",e=>{const a=e.target.closest&&e.target.closest("article.cs[data-ref]");if(!a||!isPartner()||PREV||!PSN)return;const c=(PC||[]).find(x=>x.ref===a.dataset.ref);if(!c||!pFlag(c))return;PSN[c.ref]=pSig(c);pSave();const r=a.querySelector(".rnew");if(r)r.remove();pCount()});
 document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.closest("[data-msgs]");if(!b)return;const R=b.dataset.msgs,ta=b.closest(".thr").querySelector("textarea"),body=(ta.value||"").trim();if(!body)return ta.focus();b.disabled=true;
   const{error}=isPartner()?await sb.rpc("partner_msg",{p_ref:R,p_body:body}):await sb.rpc("partner_msg_as",{p_code:PSEL,p_ref:R,p_body:body});b.disabled=false;if(error)return fail(error);ta.value="";
@@ -1222,7 +1225,6 @@ const route=()=>{let h=location.hash||"#aujourdhui";const ow=owner(),pa=isPartne
   $("pah").textContent=pa?"Espace "+(PREV?plab(PREV).replace(/ \(.\)$/,""):ME.label):"Partenaires";
   $("prevbar").classList.toggle("hid",!PREV);$("prevl").textContent=PREV==="media"?"le media buyer":isApp()?"l'apporteur "+alab(appCode()):PREV?"le "+plab(PREV):"";$("ptabs").classList.toggle("hid",pa);
   const ta=document.querySelector("#tabbar a.on");if(ta&&ta.scrollIntoView)ta.scrollIntoView({block:"nearest",inline:"nearest"});
-  if(V==="pa"&&ow&&!PREV)pSeen();
   closeL();all();window.scrollTo(0,0)};
 window.addEventListener("hashchange",route);
 
